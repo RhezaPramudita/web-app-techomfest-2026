@@ -83,3 +83,12 @@ test('parseBreathingParams menyaring parameter tidak valid dan menerapkan defaul
   const manual = parseBreathingParams({});
   assert.deepEqual(manual, { pattern: 'box', sound: 'none', autostart: false, sessionId: undefined });
 });
+
+test('normalizeAnalysisResult menolak payload non-krisis dengan microSteps kosong', () => {
+  const res = normalizeAnalysisResult({
+    loadScore: 50, emotionLabel: 'Tegang', summary: 'Cukup lelah.',
+    triggers: ['#Deadline'], inControl: ['A'], letGo: ['B'],
+    microSteps: [], reframe: 'Pelan-pelan.',
+  }, 'ai');
+  assert.equal(res, null);
+});

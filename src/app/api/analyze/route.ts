@@ -4,16 +4,16 @@ import type { AudioMetrics } from '@/lib/types';
 function sanitizeAudioMetrics(raw: unknown): AudioMetrics | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
   const obj = raw as Record<string, unknown>;
-  const durationSec = Number(obj.durationSec);
-  const avgEnergy = Number(obj.avgEnergy);
-  const pauseRatio = Number(obj.pauseRatio);
-  const estimatedWpm = Number(obj.estimatedWpm);
-  const paceLabel = obj.paceLabel;
+  const { durationSec, avgEnergy, pauseRatio, estimatedWpm, paceLabel } = obj;
 
   if (
+    typeof durationSec !== 'number' ||
     !Number.isFinite(durationSec) ||
+    typeof avgEnergy !== 'number' ||
     !Number.isFinite(avgEnergy) ||
+    typeof pauseRatio !== 'number' ||
     !Number.isFinite(pauseRatio) ||
+    typeof estimatedWpm !== 'number' ||
     !Number.isFinite(estimatedWpm) ||
     (paceLabel !== 'lambat' && paceLabel !== 'normal' && paceLabel !== 'cepat')
   ) {

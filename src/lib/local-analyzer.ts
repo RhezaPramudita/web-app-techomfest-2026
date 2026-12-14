@@ -1,4 +1,5 @@
 import { scoreToTier, type AnalysisResult, type AudioMetrics, type MicroStep, type TriggerTag } from './types.ts';
+import { buildCrisisResult, detectCrisis } from './crisis-guard.ts';
 
 const TRIGGER_KEYWORDS: Record<Exclude<TriggerTag, '#Lainnya'>, string[]> = {
   '#Deadline': ['deadline', 'tugas', 'kuis', 'ujian', 'skripsi', 'laporan', 'revisi', 'presentasi', 'project', 'proyek'],
@@ -24,6 +25,9 @@ const CALM_WORDS = ['santai', 'tenang', 'lumayan', 'aman', 'lega', 'cukup baik']
 export function formatVocalNote(audioMetrics?: AudioMetrics): string | undefined {
   if (!audioMetrics) return undefined;
   const wpm = Math.round(audioMetrics.estimatedWpm);
+  if (wpm <= 0) {
+    return `Sesi suara terekam (${Math.round(audioMetrics.durationSec)} detik).`;
+  }
   const pausePct = Math.round(audioMetrics.pauseRatio * 100);
 
   if (audioMetrics.paceLabel === 'cepat' || wpm > 145) {
@@ -35,10 +39,15 @@ export function formatVocalNote(audioMetrics?: AudioMetrics): string | undefined
   return `Tempo bicara relatif stabil (~${wpm} kata/menit, jeda ${pausePct}%).`;
 }
 
+function hasTerm(text: string, term: string): boolean {
+  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`\\b${escaped}\\b`, 'i').test(text);
+}
+
 function extractTriggers(text: string): TriggerTag[] {
   const found: TriggerTag[] = [];
   for (const [tag, words] of Object.entries(TRIGGER_KEYWORDS) as [Exclude<TriggerTag, '#Lainnya'>, string[]][]) {
-    if (words.some((w) => text.includes(w))) found.push(tag);
+    if (words.some((w) => hasTerm(text, w))) found.push(tag);
   }
   return found.length > 0 ? found.slice(0, 4) : ['#Lainnya'];
 }
@@ -74,13 +83,17 @@ function buildSteps(loadScore: number, triggers: TriggerTag[]): MicroStep[] {
 }
 
 export function analyzeLocally(transcript: string, audioMetrics?: AudioMetrics): AnalysisResult {
+  if (detectCrisis(transcript)) {
+    return buildCrisisResult(audioMetrics);
+  }
+
   const lower = transcript.toLowerCase();
   const triggers = extractTriggers(lower);
 
   let score = 28;
-  score += Math.min(32, HIGH_STRESS_WORDS.filter((w) => lower.includes(w)).length * 8);
-  score += Math.min(18, MODERATE_STRESS_WORDS.filter((w) => lower.includes(w)).length * 5);
-  score -= Math.min(18, CALM_WORDS.filter((w) => lower.includes(w)).length * 6);
+  score += Math.min(32, HIGH_STRESS_WORDS.filter((w) => hasTerm(lower, w)).length * 8);
+  score += Math.min(18, MODERATE_STRESS_WORDS.filter((w) => hasTerm(lower, w)).length * 5);
+  score -= Math.min(18, CALM_WORDS.filter((w) => hasTerm(lower, w)).length * 6);
   score += Math.min(12, Math.max(0, triggers.length - 1) * 4);
 
   if (audioMetrics) {

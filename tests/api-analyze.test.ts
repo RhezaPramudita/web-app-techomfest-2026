@@ -92,3 +92,22 @@ test('JSON Gemini valid menghasilkan output AI yang ternormalisasi', async () =>
   assert.equal(res.loadScore, 76);
   assert.equal(res.loadTier, 'tinggi');
 });
+
+test('analyzeTranscriptHybrid mengabaikan thought part dan pagar markdown json dari Gemini', async () => {
+  const mockBody = {
+    candidates: [{
+      content: {
+        parts: [
+          { thought: true, text: 'internal reasoning' },
+          { text: '```json\n{"loadScore":60,"emotionLabel":"Lelah","summary":"Butuh jeda.","triggers":["#Deadline"],"inControl":["A","B"],"letGo":["C","D"],"microSteps":[{"text":"Minum air","durationLabel":"2 menit"}],"reframe":"Tenang."}\n```' },
+        ],
+      },
+    }],
+  };
+  const res = await analyzeTranscriptHybrid(
+    { transcript: 'Tugas cukup banyak hari ini tapi masih bisa diatur pelan.' },
+    { apiKey: 'fake-key', fetchImpl: async () => new Response(JSON.stringify(mockBody), { status: 200 }) },
+  );
+  assert.equal(res.source, 'ai');
+  assert.equal(res.loadScore, 60);
+});

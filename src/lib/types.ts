@@ -148,6 +148,8 @@ export function normalizeAnalysisResult(
       done: false,
     }));
 
+  if (microSteps.length === 0) return null;
+
   return {
     isCrisis: false,
     loadScore,

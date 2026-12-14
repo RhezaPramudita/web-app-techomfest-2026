@@ -46,3 +46,20 @@ test('analyzeLocally menjaga teks tenang pada rentang ringan/sedang dengan skema
   assert.ok(res.triggers.length >= 1 && res.triggers.length <= 4);
   assert.ok(res.microSteps.length >= 1 && res.microSteps.length <= 2);
 });
+
+test('detectCrisis menangkap sakiti diri dan akhiri hidupku', () => {
+  assert.equal(detectCrisis('rasanya pengen sakiti diri sendiri'), true);
+  assert.equal(detectCrisis('pengen akhiri hidupku aja'), true);
+});
+
+test('analyzeLocally tetap memicu Crisis Guard saat dipanggil langsung offline', () => {
+  const res = analyzeLocally('aku udah gak kuat dan pengen bunuh diri');
+  assert.equal(res.isCrisis, true);
+  assert.equal(res.microSteps.length, 0);
+});
+
+test('analyzeLocally tidak salah deteksi #Finansial atau kata aman dari substring', () => {
+  const res = analyzeLocally('Kepala kosong banget, pengalaman hari ini tidak nyaman meski sudah berjuang di ruang kelas.');
+  assert.equal(res.triggers.includes('#Finansial'), false);
+  assert.ok(res.loadScore >= 28);
+});

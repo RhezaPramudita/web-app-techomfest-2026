@@ -69,6 +69,7 @@ export async function analyzeTranscriptHybrid(
         generationConfig: {
           responseMimeType: 'application/json',
           temperature: 0.4,
+          thinkingConfig: { thinkingBudget: 0 },
         },
       }),
       signal: AbortSignal.timeout(6000),
@@ -79,9 +80,14 @@ export async function analyzeTranscriptHybrid(
     }
 
     const payload = (await response.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
     };
-    const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
+    const parts = payload?.candidates?.[0]?.content?.parts ?? [];
+    const textPart = parts.find((p) => !p.thought && typeof p.text === 'string');
+    const rawText = textPart?.text
+      ?.replace(/^```json\s*/i, '')
+      .replace(/\s*```$/, '')
+      .trim();
     if (!rawText) {
       return analyzeLocally(transcript, audioMetrics);
     }

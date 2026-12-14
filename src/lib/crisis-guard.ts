@@ -32,8 +32,8 @@ const BENIGN_IDIOMS = /\b(mati kutu|mati gaya|mati lampu|mati angin|mati langkah
 
 const CRISIS_PATTERNS = [
   /\bbunuh diri\b/,
-  /\b(meng)?akhiri hidup\b/,
-  /\b(men)?yakiti diri\b/,
+  /\b(meng)?akhiri hidup(ku)?\b/,
+  /\b(menyakiti|sakiti|nyakiti|nyakitin)\s+diri\b/,
   /\bself[\s-]?harm\b/,
   /\b(ingin|pengen|mau)\s+mati\b/,
   /\b(tidak|gak|nggak|ga)\s+(ingin|mau|pengen)\s+hidup\b/,
