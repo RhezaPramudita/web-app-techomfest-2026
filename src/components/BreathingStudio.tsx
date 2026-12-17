@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import AudioOrb from '@/components/AudioOrb';
 import {
   AMBIENT_SOUNDS,
   BREATHING_PATTERNS,
@@ -247,35 +248,35 @@ export default function BreathingStudio() {
   };
 
   const patternConfig = BREATHING_PATTERNS[pattern];
-  const orbScale = reducedMotion ? 0.85 : snapshot.breathScale;
-  const ringCircumference = 2 * Math.PI * 108;
+  const orbScale = reducedMotion ? 0.96 : snapshot.breathScale;
+  const ringCircumference = 2 * Math.PI * 116;
   const ringDashOffset = ringCircumference * (1 - snapshot.overallProgress);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#2DD4BF]">
+    <div className="mx-auto w-full max-w-[1380px] px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1.5">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#146C65]">
             Ruang Reda · Relaksasi 60 Detik
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#EEF5FA] sm:text-3xl">
+          <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#0A2239] sm:text-4xl">
             Turunkan ritme napasmu sejenak
           </h1>
-          <p className="max-w-2xl text-sm text-[#94A9BC]">
-            Panduan napas visual dan suara ambient prosedural langsung di browser — tanpa mengunduh audio eksternal.
+          <p className="max-w-2xl text-sm leading-relaxed text-[#47627A]">
+            Panduan napas visual bersama Turi dan suara ambient prosedural langsung di browser tanpa mengunduh audio eksternal.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
           <Link
             href="/"
-            className="rounded-lg border border-[rgba(148,197,224,0.16)] bg-[#0E1C29] px-3 py-2 text-[#94A9BC] transition hover:border-[#38BDF8]/40 hover:text-[#EEF5FA]"
+            className="chip-raised inline-flex min-h-[44px] items-center rounded-full px-4 py-2 font-medium text-[#0A2239]"
           >
             ← Curhat
           </Link>
           <Link
             href="/radar"
-            className="rounded-lg border border-[rgba(148,197,224,0.16)] bg-[#0E1C29] px-3 py-2 text-[#94A9BC] transition hover:border-[#2DD4BF]/40 hover:text-[#EEF5FA]"
+            className="chip-raised inline-flex min-h-[44px] items-center rounded-full px-4 py-2 font-medium text-[#0A2239]"
           >
             Radar Burnout →
           </Link>
@@ -283,54 +284,54 @@ export default function BreathingStudio() {
       </div>
 
       {needsAudioUnlock && sound !== 'none' && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#38BDF8]/35 bg-[#38BDF8]/10 px-4 py-3 text-sm text-[#EEF5FA]">
-          <p className="text-[#EEF5FA]/90">
-            Timer napas sudah berjalan. Browser menahan pemutaran suara otomatis — ketuk tombol di kanan untuk menyalakan suara ambient.
+        <div className="glass-card-link mb-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl px-5 py-4 text-sm">
+          <p className="text-[#0A2239]">
+            Timer napas sudah berjalan. Browser menahan pemutaran suara otomatis, jadi ketuk tombol di kanan untuk menyalakan suara ambient.
           </p>
           <button
             type="button"
             onClick={handleUnlockAudio}
-            className="rounded-xl bg-[#38BDF8] px-4 py-2 text-xs font-semibold text-[#07111A] transition hover:bg-[#7DD3FC]"
+            className="btn-embossed-navy inline-flex min-h-[44px] items-center rounded-full px-5 py-2 text-xs font-semibold text-white"
           >
             Aktifkan Suara
           </button>
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+      <div className="grid gap-6 lg:grid-cols-[1.18fr_0.82fr]">
         {/* Panel Lingkaran Napas Utama */}
-        <section className="flex flex-col items-center justify-between rounded-3xl border border-[rgba(148,197,224,0.12)] bg-[#0E1C29]/90 p-6 text-center shadow-[0_24px_60px_rgba(0,0,0,0.35)] sm:p-8">
-          <div className="flex w-full items-center justify-between text-xs text-[#94A9BC]">
-            <span>
+        <section className="glass-card flex flex-col items-center justify-between rounded-[32px] p-6 text-center sm:p-8">
+          <div className="flex w-full flex-wrap items-center justify-between gap-2 text-xs font-medium text-[#47627A]">
+            <span className="rounded-full border border-[#CFE0EE] bg-[#F4F8FB] px-3 py-1">
               Siklus {snapshot.cycleIndex} dari {snapshot.totalCycles}
             </span>
-            <span className="tabular-nums">
+            <span className="rounded-full border border-[#CFE0EE] bg-[#F4F8FB] px-3 py-1 tabular-nums text-[#0A2239]">
               Sisa {formatClock(snapshot.remainingTotalSec)}
             </span>
           </div>
 
-          <div className="relative my-8 flex h-64 w-64 items-center justify-center sm:h-72 sm:w-72">
+          <div className="relative my-6 flex h-64 w-64 items-center justify-center sm:h-72 sm:w-72">
             {/* Ring progress keseluruhan */}
             <svg
-              viewBox="0 0 240 240"
-              className="absolute inset-0 h-full w-full -rotate-90"
+              viewBox="0 0 256 256"
+              className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
               aria-hidden="true"
             >
               <circle
-                cx="120"
-                cy="120"
-                r="108"
+                cx="128"
+                cy="128"
+                r="116"
                 fill="none"
-                stroke="rgba(148, 197, 224, 0.1)"
-                strokeWidth="4"
+                stroke="#DCE9F2"
+                strokeWidth="6"
               />
               <circle
-                cx="120"
-                cy="120"
-                r="108"
+                cx="128"
+                cy="128"
+                r="116"
                 fill="none"
-                stroke="#2DD4BF"
-                strokeWidth="4"
+                stroke="#1FB5A3"
+                strokeWidth="6"
                 strokeLinecap="round"
                 strokeDasharray={ringCircumference}
                 strokeDashoffset={ringDashOffset}
@@ -338,47 +339,42 @@ export default function BreathingStudio() {
               />
             </svg>
 
-            {/* Pendaran atmosfer orb */}
-            <div
-              aria-hidden="true"
-              style={{
-                transform: `scale(${orbScale.toFixed(3)})`,
-                opacity: snapshot.completed ? 0.45 : 0.45 + (orbScale - 0.58) * 0.85,
-              }}
-              className="absolute h-48 w-48 rounded-full bg-[radial-gradient(circle_at_35%_30%,rgba(56,189,248,0.65),rgba(45,212,191,0.38)_55%,rgba(7,17,26,0)_76%)] blur-xl transition-transform duration-150 ease-linear"
+            <AudioOrb
+              mode="breathing"
+              mascot="turi"
+              breathScale={orbScale}
+              size={208}
             />
-
-            {/* Orb utama */}
-            <div
-              style={{ transform: `scale(${orbScale.toFixed(3)})` }}
-              className="relative flex h-44 w-44 flex-col items-center justify-center rounded-full border border-[#2DD4BF]/40 bg-[radial-gradient(circle_at_30%_25%,rgba(56,189,248,0.28),rgba(14,28,41,0.92)_72%)] shadow-[0_0_45px_rgba(45,212,191,0.22)] transition-transform duration-150 ease-linear"
-            >
-              <span className="text-xs font-medium uppercase tracking-[0.16em] text-[#2DD4BF]">
-                {snapshot.completed
-                  ? 'Selesai'
-                  : isRunning || elapsedSec > 0
-                    ? snapshot.phase.label
-                    : 'Siap'}
-              </span>
-              <span className="mt-1 text-4xl font-semibold tabular-nums text-[#EEF5FA]">
-                {snapshot.completed
-                  ? '✓'
-                  : isRunning || elapsedSec > 0
-                    ? snapshot.phaseRemainingSec
-                    : formatClock(patternConfig.totalDurationSec)}
-              </span>
-            </div>
           </div>
 
-          <div className="min-h-[3.25rem] space-y-1">
-            <p className="text-base font-medium text-[#EEF5FA]">
+          {/* Crisp Phase & Countdown Readout */}
+          <div className="mb-3 inline-flex items-center gap-3 rounded-full border border-[#B6E5DF] bg-[#E2F5F3]/90 px-5 py-2">
+            <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#146C65]">
               {snapshot.completed
-                ? 'Satu putaran napas selesai — tubuhmu baru saja mendapat jeda.'
+                ? 'Selesai'
+                : isRunning || elapsedSec > 0
+                  ? snapshot.phase.label
+                  : 'Siap'}
+            </span>
+            <span className="h-4 w-px bg-[#B6E5DF]" aria-hidden="true" />
+            <span className="font-display text-2xl font-extrabold tabular-nums text-[#0A2239]">
+              {snapshot.completed
+                ? '✓'
+                : isRunning || elapsedSec > 0
+                  ? `${snapshot.phaseRemainingSec} dtk`
+                  : formatClock(patternConfig.totalDurationSec)}
+            </span>
+          </div>
+
+          <div className="min-h-[3.5rem] max-w-lg space-y-1">
+            <p className="font-display text-lg font-bold text-[#0A2239]">
+              {snapshot.completed
+                ? 'Satu putaran napas selesai. Tubuhmu baru saja mendapat jeda.'
                 : isRunning || elapsedSec > 0
                   ? snapshot.phase.hint
                   : patternConfig.description}
             </p>
-            <p className="text-xs text-[#94A9BC]">
+            <p className="text-xs font-medium text-[#47627A]">
               {patternConfig.name} · {patternConfig.badgeLabel}
             </p>
           </div>
@@ -388,7 +384,7 @@ export default function BreathingStudio() {
               <button
                 type="button"
                 onClick={handleToggleRun}
-                className="rounded-xl bg-[#2DD4BF] px-6 py-2.5 text-sm font-semibold text-[#07111A] transition hover:bg-[#5EEAD4]"
+                className="btn-embossed-navy inline-flex min-h-[48px] items-center rounded-full px-7 py-3 text-sm font-semibold text-white"
               >
                 {isRunning ? 'Jeda' : elapsedSec > 0 ? 'Lanjutkan' : 'Mulai Napas'}
               </button>
@@ -396,37 +392,37 @@ export default function BreathingStudio() {
                 type="button"
                 onClick={handleReset}
                 disabled={elapsedSec === 0 && !isRunning}
-                className="rounded-xl border border-[rgba(148,197,224,0.18)] bg-[#07111A]/60 px-4 py-2.5 text-sm text-[#94A9BC] transition hover:border-[#38BDF8]/40 hover:text-[#EEF5FA] disabled:cursor-not-allowed disabled:opacity-40"
+                className="chip-raised inline-flex min-h-[48px] items-center rounded-full px-5 py-3 text-sm font-medium text-[#47627A] hover:text-[#0A2239] disabled:opacity-45"
               >
                 Ulang
               </button>
             </div>
           ) : (
-            <div className="mt-6 w-full rounded-2xl border border-[#2DD4BF]/30 bg-[#07111A]/80 p-4 text-left">
+            <div className="glass-card-seafoam mt-6 w-full rounded-3xl p-5 text-left">
               {savedOutcome === null ? (
                 <div className="space-y-3">
-                  <p className="text-sm font-medium text-[#EEF5FA]">
+                  <p className="font-display text-base font-bold text-[#0A2239]">
                     Bagaimana rasanya setelah jeda ini?
                   </p>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-2.5">
                     <button
                       type="button"
                       onClick={() => handleCheckIn('lebih_lega')}
-                      className="rounded-xl bg-[#2DD4BF] px-4 py-2 text-xs font-semibold text-[#07111A] transition hover:bg-[#5EEAD4]"
+                      className="btn-embossed-navy inline-flex min-h-[44px] items-center rounded-full px-5 py-2 text-xs font-semibold text-white"
                     >
                       Lebih lega
                     </button>
                     <button
                       type="button"
                       onClick={() => handleCheckIn('lumayan_tenang')}
-                      className="rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/15 px-4 py-2 text-xs font-medium text-[#EEF5FA] transition hover:bg-[#38BDF8]/25"
+                      className="btn-embossed-sky inline-flex min-h-[44px] items-center rounded-full px-5 py-2 text-xs font-semibold text-[#0A2947]"
                     >
                       Lumayan tenang
                     </button>
                     <button
                       type="button"
                       onClick={handleExtraCycle}
-                      className="rounded-xl border border-[rgba(148,197,224,0.2)] px-4 py-2 text-xs text-[#94A9BC] transition hover:text-[#EEF5FA]"
+                      className="chip-raised inline-flex min-h-[44px] items-center rounded-full px-4 py-2 text-xs font-medium text-[#0A2239]"
                     >
                       Ulangi 1 putaran
                     </button>
@@ -435,25 +431,25 @@ export default function BreathingStudio() {
               ) : (
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-sm font-medium text-[#2DD4BF]">
+                    <p className="font-display text-sm font-bold text-[#146C65]">
                       Tercatat sebagai{' '}
                       {savedOutcome === 'lebih_lega' ? '"Lebih lega"' : '"Lumayan tenang"'}
                     </p>
-                    <p className="text-xs text-[#94A9BC]">
+                    <p className="text-xs text-[#47627A]">
                       Kombinasi ini disimpan ke Resep Pemulihan Pribadimu.
                     </p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={handleReset}
-                      className="rounded-lg border border-[rgba(148,197,224,0.2)] px-3 py-1.5 text-xs text-[#94A9BC] hover:text-[#EEF5FA]"
+                      className="chip-raised inline-flex min-h-[40px] items-center rounded-full px-4 py-2 text-xs font-medium text-[#0A2239]"
                     >
                       Sesi Lagi
                     </button>
                     <Link
                       href="/radar"
-                      className="rounded-lg bg-[#38BDF8]/20 px-3 py-1.5 text-xs font-medium text-[#38BDF8] hover:bg-[#38BDF8]/30"
+                      className="btn-embossed-navy inline-flex min-h-[40px] items-center rounded-full px-4 py-2 text-xs font-semibold text-white"
                     >
                       Lihat di Radar →
                     </Link>
@@ -466,11 +462,11 @@ export default function BreathingStudio() {
 
         {/* Panel Konfigurasi Pola Napas & Suara Ambient */}
         <aside className="space-y-5">
-          <div className="rounded-3xl border border-[rgba(148,197,224,0.12)] bg-[#0E1C29]/90 p-5 sm:p-6">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-[#EEF5FA]">Pola Napas</h2>
+          <div className="glass-card rounded-[28px] p-5 sm:p-6">
+            <div className="mb-3.5 flex items-center justify-between gap-2">
+              <h2 className="font-display text-base font-bold text-[#0A2239]">Pola Napas</h2>
               {bestRecipe && (
-                <span className="text-[11px] text-[#2DD4BF]">
+                <span className="rounded-full border border-[#B6E5DF] bg-[#E2F5F3] px-2.5 py-1 text-[11px] font-semibold text-[#146C65]">
                   Andalanmu: {bestRecipe.pattern === 'box' ? 'Box' : '4-7-8'}
                 </span>
               )}
@@ -485,28 +481,29 @@ export default function BreathingStudio() {
                     key={key}
                     type="button"
                     onClick={() => handleSelectPattern(key)}
-                    className={`w-full rounded-2xl border p-3.5 text-left transition ${
+                    aria-pressed={selected}
+                    className={`w-full rounded-2xl border p-4 text-left transition ${
                       selected
-                        ? 'border-[#2DD4BF]/60 bg-[#2DD4BF]/10'
-                        : 'border-[rgba(148,197,224,0.12)] bg-[#07111A]/60 hover:border-[rgba(148,197,224,0.28)]'
+                        ? 'border-[#1B6391] bg-[#DCEEF9]/85 shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.9)]'
+                        : 'border-[#CFE0EE] bg-[#F4F8FB]/90 hover:border-[#9FD8F0] hover:bg-white'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-[#EEF5FA]">
+                      <span className="font-display text-sm font-bold text-[#0A2239]">
                         {cfg.name}
                       </span>
                       <div className="flex items-center gap-1.5">
                         {isFavorite && (
-                          <span className="rounded-full bg-[#2DD4BF]/20 px-2 py-0.5 text-[10px] font-semibold text-[#2DD4BF]">
+                          <span className="rounded-full border border-[#B6E5DF] bg-[#E2F5F3] px-2 py-0.5 text-[10px] font-semibold text-[#146C65]">
                             Andalanmu
                           </span>
                         )}
-                        <span className="text-[11px] text-[#94A9BC]">
+                        <span className="text-[11px] font-medium text-[#47627A]">
                           {cfg.badgeLabel}
                         </span>
                       </div>
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-[#94A9BC]">
+                    <p className="mt-1 text-xs leading-relaxed text-[#47627A]">
                       {cfg.description}
                     </p>
                   </button>
@@ -515,12 +512,14 @@ export default function BreathingStudio() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[rgba(148,197,224,0.12)] bg-[#0E1C29]/90 p-5 sm:p-6">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-[#EEF5FA]">
+          <div className="glass-card rounded-[28px] p-5 sm:p-6">
+            <div className="mb-3.5 flex items-center justify-between gap-2">
+              <h2 className="font-display text-base font-bold text-[#0A2239]">
                 Suara Ambient Prosedural
               </h2>
-              <span className="text-[11px] text-[#94A9BC]">Web Audio API</span>
+              <span className="rounded-full border border-[#CFE0EE] bg-[#F4F8FB] px-2.5 py-0.5 text-[11px] font-medium text-[#47627A]">
+                Web Audio API
+              </span>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
@@ -533,32 +532,35 @@ export default function BreathingStudio() {
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectSound(item.id)}
-                    className={`rounded-2xl border p-3 text-left transition ${
+                    aria-pressed={selected}
+                    className={`min-h-[68px] rounded-2xl border p-3.5 text-left transition ${
                       selected
-                        ? 'border-[#38BDF8]/60 bg-[#38BDF8]/12'
-                        : 'border-[rgba(148,197,224,0.12)] bg-[#07111A]/60 hover:border-[rgba(148,197,224,0.28)]'
+                        ? 'border-[#1B6391] bg-[#DCEEF9]/85 shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.9)]'
+                        : 'border-[#CFE0EE] bg-[#F4F8FB]/90 hover:border-[#9FD8F0] hover:bg-white'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-semibold text-[#EEF5FA]">
+                    <div className="flex flex-wrap items-center justify-between gap-1">
+                      <span className="text-xs font-bold text-[#0A2239]">
                         {item.label}
                       </span>
                       {isFavorite && (
-                        <span className="rounded-full bg-[#2DD4BF]/20 px-1.5 py-0.5 text-[10px] font-semibold text-[#2DD4BF]">
+                        <span className="rounded-full border border-[#B6E5DF] bg-[#E2F5F3] px-1.5 py-0.5 text-[10px] font-semibold text-[#146C65]">
                           Andalanmu
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 text-[11px] text-[#94A9BC]">{item.subtitle}</p>
+                    <p className="mt-1 text-[11px] text-[#47627A]">{item.subtitle}</p>
                   </button>
                 );
               })}
             </div>
 
-            <div className="mt-4 space-y-1.5">
-              <div className="flex items-center justify-between text-xs text-[#94A9BC]">
+            <div className="mt-5 space-y-2">
+              <div className="flex items-center justify-between text-xs font-medium text-[#47627A]">
                 <label htmlFor="ambient-volume">Volume Suara Latar</label>
-                <span className="tabular-nums">{Math.round(volume * 100)}%</span>
+                <span className="tabular-nums text-[#0A2239]">
+                  {Math.round(volume * 100)}%
+                </span>
               </div>
               <input
                 id="ambient-volume"
@@ -569,7 +571,7 @@ export default function BreathingStudio() {
                 value={volume}
                 onChange={(e) => handleVolumeChange(Number(e.target.value))}
                 disabled={sound === 'none'}
-                className="w-full accent-[#2DD4BF] disabled:opacity-40"
+                className="w-full accent-[#1B6391] disabled:opacity-40"
               />
             </div>
           </div>

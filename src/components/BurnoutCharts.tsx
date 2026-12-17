@@ -11,9 +11,15 @@ import {
 import type { LoadTier, UnloadSession } from '@/lib/types';
 
 function tierStroke(tier: LoadTier): string {
-  if (tier === 'tinggi') return '#FB7185';
-  if (tier === 'sedang') return '#F59E0B';
-  return '#2DD4BF';
+  if (tier === 'tinggi') return '#B44318';
+  if (tier === 'sedang') return '#9A5504';
+  return '#146C65';
+}
+
+function tierDotRing(tier: LoadTier): string {
+  if (tier === 'tinggi') return '#E06D44';
+  if (tier === 'sedang') return '#D97706';
+  return '#1FB5A3';
 }
 
 export default function BurnoutCharts({ sessions }: { sessions: UnloadSession[] }) {
@@ -35,25 +41,25 @@ export default function BurnoutCharts({ sessions }: { sessions: UnloadSession[] 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.35fr_0.95fr]">
       {/* Kurva Beban Kognitif */}
-      <section className="rounded-3xl border border-[rgba(148,197,224,0.12)] bg-[#0E1C29]/90 p-5 sm:p-6">
-        <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
+      <section className="glass-card min-w-0 rounded-[28px] p-5 sm:p-6">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-[#EEF5FA]">
+            <h2 className="font-display text-lg font-bold text-[#0A2239]">
               Kurva Beban Kognitif
             </h2>
-            <p className="text-xs text-[#94A9BC]">
+            <p className="text-xs text-[#47627A]">
               Maksimal 10 sesi terbaru dengan batas Zona Waspada (65).
             </p>
           </div>
           {activePoint && (
-            <div className="rounded-xl border border-[rgba(148,197,224,0.16)] bg-[#07111A]/85 px-3 py-1.5 text-right text-xs">
-              <p className="font-medium text-[#EEF5FA]">
+            <div className="rounded-2xl border border-[#CFE0EE] bg-[#F4F8FB] px-3.5 py-2 text-right text-xs">
+              <p className="font-semibold text-[#0A2239]">
                 {activePoint.fullDate} ·{' '}
                 <span style={{ color: tierStroke(activePoint.tier) }}>
                   Skor {activePoint.score}
                 </span>
               </p>
-              <p className="text-[11px] text-[#94A9BC]">
+              <p className="text-[11px] text-[#47627A]">
                 {activePoint.emotionLabel} · {activePoint.triggers.slice(0, 2).join(' ')}
               </p>
             </div>
@@ -61,7 +67,7 @@ export default function BurnoutCharts({ sessions }: { sessions: UnloadSession[] 
         </div>
 
         {points.length === 0 ? (
-          <div className="flex h-52 items-center justify-center rounded-2xl border border-dashed border-[rgba(148,197,224,0.16)] bg-[#07111A]/40 px-4 text-center text-sm text-[#94A9BC]">
+          <div className="flex h-52 items-center justify-center rounded-2xl border border-dashed border-[#CFE0EE] bg-[#F4F8FB] px-4 text-center text-sm text-[#47627A]">
             Belum ada sesi untuk digambarkan. Rekam curhat pertamamu di halaman Curhat.
           </div>
         ) : (
@@ -74,8 +80,8 @@ export default function BurnoutCharts({ sessions }: { sessions: UnloadSession[] 
             >
               <defs>
                 <linearGradient id="reda-curve-area" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#2DD4BF" stopOpacity="0.28" />
-                  <stop offset="100%" stopColor="#2DD4BF" stopOpacity="0.01" />
+                  <stop offset="0%" stopColor="#9FD8F0" stopOpacity="0.52" />
+                  <stop offset="100%" stopColor="#9FD8F0" stopOpacity="0.03" />
                 </linearGradient>
               </defs>
 
@@ -89,14 +95,14 @@ export default function BurnoutCharts({ sessions }: { sessions: UnloadSession[] 
                       y1={y}
                       x2={CHART_VIEWBOX.width - CHART_VIEWBOX.padRight}
                       y2={y}
-                      stroke="rgba(148, 197, 224, 0.1)"
-                      strokeWidth="1"
+                      stroke="#DCE9F2"
+                      strokeWidth="1.2"
                     />
                     <text
                       x={CHART_VIEWBOX.padLeft - 8}
                       y={y + 4}
                       textAnchor="end"
-                      fill="#94A9BC"
+                      fill="#47627A"
                       fontSize="11"
                     >
                       {val}
@@ -111,17 +117,18 @@ export default function BurnoutCharts({ sessions }: { sessions: UnloadSession[] 
                 y1={alertY}
                 x2={CHART_VIEWBOX.width - CHART_VIEWBOX.padRight}
                 y2={alertY}
-                stroke="#FB7185"
-                strokeOpacity="0.65"
-                strokeWidth="1.25"
+                stroke="#E06D44"
+                strokeOpacity="0.8"
+                strokeWidth="1.4"
                 strokeDasharray="5 5"
               />
               <text
                 x={CHART_VIEWBOX.padLeft - 8}
                 y={alertY + 4}
                 textAnchor="end"
-                fill="#FB7185"
+                fill="#B44318"
                 fontSize="11"
+                fontWeight="600"
               >
                 65
               </text>
@@ -129,8 +136,9 @@ export default function BurnoutCharts({ sessions }: { sessions: UnloadSession[] 
                 x={CHART_VIEWBOX.width - CHART_VIEWBOX.padRight}
                 y={alertY - 6}
                 textAnchor="end"
-                fill="#FB7185"
-                fontSize="10"
+                fill="#B44318"
+                fontSize="10.5"
+                fontWeight="600"
               >
                 Zona Waspada (65)
               </text>
@@ -140,22 +148,22 @@ export default function BurnoutCharts({ sessions }: { sessions: UnloadSession[] 
                 <path
                   d={linePath}
                   fill="none"
-                  stroke="#38BDF8"
-                  strokeWidth="2.5"
+                  stroke="#1B6391"
+                  strokeWidth="2.8"
                   strokeLinecap="round"
                 />
               )}
 
               {points.map((pt) => {
                 const isSelected = activePoint?.id === pt.id;
-                const color = tierStroke(pt.tier);
+                const color = tierDotRing(pt.tier);
                 return (
                   <g key={pt.id}>
                     <text
                       x={pt.x}
                       y={CHART_VIEWBOX.height - 10}
                       textAnchor="middle"
-                      fill="#94A9BC"
+                      fill="#47627A"
                       fontSize="10.5"
                     >
                       {pt.shortDate}
@@ -163,10 +171,10 @@ export default function BurnoutCharts({ sessions }: { sessions: UnloadSession[] 
                     <circle
                       cx={pt.x}
                       cy={pt.y}
-                      r={isSelected ? 7 : 5}
-                      fill="#07111A"
+                      r={isSelected ? 7 : 5.2}
+                      fill="#FFFFFF"
                       stroke={color}
-                      strokeWidth={isSelected ? 3 : 2.25}
+                      strokeWidth={isSelected ? 3.2 : 2.5}
                       tabIndex={0}
                       className="cursor-pointer outline-none"
                       aria-label={`${pt.fullDate}, skor beban ${pt.score}`}
@@ -183,18 +191,18 @@ export default function BurnoutCharts({ sessions }: { sessions: UnloadSession[] 
       </section>
 
       {/* Distribusi Pemicu */}
-      <section className="rounded-3xl border border-[rgba(148,197,224,0.12)] bg-[#0E1C29]/90 p-5 sm:p-6">
+      <section className="glass-card min-w-0 rounded-[28px] p-5 sm:p-6">
         <div className="mb-4">
-          <h2 className="text-base font-semibold text-[#EEF5FA]">
+          <h2 className="font-display text-lg font-bold text-[#0A2239]">
             Distribusi Pemicu Stres
           </h2>
-          <p className="text-xs text-[#94A9BC]">
+          <p className="text-xs text-[#47627A]">
             Tag pemicu yang paling sering muncul dalam catatanmu.
           </p>
         </div>
 
         {triggerItems.length === 0 ? (
-          <div className="flex h-52 items-center justify-center rounded-2xl border border-dashed border-[rgba(148,197,224,0.16)] bg-[#07111A]/40 px-4 text-center text-sm text-[#94A9BC]">
+          <div className="flex h-52 items-center justify-center rounded-2xl border border-dashed border-[#CFE0EE] bg-[#F4F8FB] px-4 text-center text-sm text-[#47627A]">
             Belum ada pemicu tercatat.
           </div>
         ) : (
@@ -202,17 +210,19 @@ export default function BurnoutCharts({ sessions }: { sessions: UnloadSession[] 
             {triggerItems.map((item, idx) => (
               <div key={item.tag} className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#EEF5FA]">{item.tag}</span>
-                  <span className="tabular-nums text-[#94A9BC]">
+                  <span className="font-semibold text-[#0A2239]">{item.tag}</span>
+                  <span className="tabular-nums text-[#47627A]">
                     {item.count}x · {item.percentage}%
                   </span>
                 </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#07111A]">
+                <div className="h-3 w-full overflow-hidden rounded-full bg-[#E9F2F8]">
                   <div
                     className={`h-full rounded-full transition-all duration-300 ${
                       idx === 0
-                        ? 'bg-gradient-to-r from-[#2DD4BF] to-[#38BDF8]'
-                        : 'bg-[#38BDF8]/65'
+                        ? 'bg-gradient-to-r from-[#0A2947] to-[#1B6391]'
+                        : idx === 1
+                          ? 'bg-[#1B6391]/80'
+                          : 'bg-[#1FB5A3]/80'
                     }`}
                     style={{ width: `${Math.max(8, item.percentage)}%` }}
                   />

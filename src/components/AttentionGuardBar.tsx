@@ -85,7 +85,7 @@ export default function AttentionGuardBar() {
       if (originalTitleRef.current === null) {
         originalTitleRef.current = document.title;
       }
-      document.title = 'Waktunya jeda 60 detik — Reda';
+      document.title = 'Waktunya jeda 60 detik | Reda';
     }
 
     if (!chimedThisCycleRef.current) {
@@ -142,10 +142,10 @@ export default function AttentionGuardBar() {
 
   const scoreBadgeClass =
     evaluation.fragmentationScore >= 80
-      ? 'border-[#FB7185]/40 bg-[#FB7185]/15 text-[#FB7185]'
+      ? 'border-[#F2B89B] bg-[#FFF2EA] text-[#B44318]'
       : evaluation.fragmentationScore >= 50
-        ? 'border-[#F59E0B]/40 bg-[#F59E0B]/15 text-[#F59E0B]'
-        : 'border-[#2DD4BF]/35 bg-[#2DD4BF]/12 text-[#2DD4BF]';
+        ? 'border-[#E9C98A] bg-[#FEF6E4] text-[#8F4F06]'
+        : 'border-[#B6E5DF] bg-[#E2F5F3] text-[#146C65]';
 
   const presetLabel =
     mode === 'normal'
@@ -155,40 +155,72 @@ export default function AttentionGuardBar() {
   return (
     <section
       aria-label="Sensor Fokus Temani Kerja"
-      className="border-b border-[rgba(148,197,224,0.12)] bg-[#0A1723]/90 backdrop-blur-md"
+      className="relative z-10 mx-auto w-full max-w-[1380px] px-4 py-2 sm:px-6 lg:px-10"
     >
-      <div className="mx-auto flex max-w-5xl flex-col gap-2.5 px-4 py-2.5 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={handleToggle}
-              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
-                isActive
-                  ? 'border-[#2DD4BF]/50 bg-[#2DD4BF]/15 text-[#2DD4BF] hover:bg-[#2DD4BF]/25'
-                  : 'border-[rgba(148,197,224,0.2)] bg-[#0E1C29] text-[#EEF5FA] hover:border-[#38BDF8]/50'
-              }`}
-            >
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  isActive ? 'animate-pulse bg-[#2DD4BF]' : 'bg-[#94A9BC]'
-                }`}
+      <div className="glass-card rounded-3xl px-4 py-3 sm:rounded-[28px] sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* Left: Turi mini avatar + Status / Description */}
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#CFE0EE] bg-[#E9F2F8]">
+              <img
+                src="/mascots/turi.svg"
+                alt="Turi memantau fokus layar"
+                width={26}
+                height={26}
               />
-              {isActive ? 'Hentikan Temani Kerja' : 'Mulai Temani Kerja'}
-            </button>
+            </div>
 
+            {isActive ? (
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#B6E5DF] bg-[#E2F5F3] px-3 py-1 font-semibold text-[#146C65]">
+                  <span
+                    className="h-2 w-2 animate-pulse rounded-full bg-[#1FB5A3]"
+                    aria-hidden="true"
+                  />
+                  Aktif
+                </span>
+                <span className="rounded-full border border-[#CFE0EE] bg-[#F4F8FB] px-3 py-1 font-medium tabular-nums text-[#0A2239]">
+                  Durasi {formatDuration(elapsedSec)}
+                </span>
+                <span className="rounded-full border border-[#CFE0EE] bg-[#F4F8FB] px-3 py-1 font-medium tabular-nums text-[#47627A]">
+                  {evaluation.recentSwitches}x pindah tab
+                </span>
+                <span
+                  className={`rounded-full border px-3 py-1 font-semibold tabular-nums ${scoreBadgeClass}`}
+                >
+                  Fragmentasi {evaluation.fragmentationScore}%
+                </span>
+              </div>
+            ) : (
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[#0A2239] sm:text-sm">
+                  Sensor Fokus Temani Kerja
+                  <span className="ml-2 hidden font-normal text-[#47627A] lg:inline">
+                    Pantau durasi layar &amp; pindah tab secara lokal ({presetLabel})
+                  </span>
+                </p>
+                <p className="text-[11px] text-[#47627A] lg:hidden">
+                  Lokal di browser · Ambang {presetLabel}
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Right: Normal / Demo Cepat toggle + Mulai / Hentikan button */}
+          <div className="flex flex-wrap items-center gap-2">
             <div
               role="group"
               aria-label="Mode ambang sensor fokus"
-              className="inline-flex items-center rounded-full border border-[rgba(148,197,224,0.14)] bg-[#07111A]/80 p-0.5 text-xs"
+              className="inline-flex items-center rounded-full border border-[#CFE0EE] bg-[#E9F2F8] p-1 text-xs"
             >
               <button
                 type="button"
                 onClick={() => handleModeChange('normal')}
-                className={`rounded-full px-2.5 py-1 transition ${
+                aria-pressed={mode === 'normal'}
+                className={`min-h-[44px] sm:min-h-[36px] rounded-full px-3.5 py-1 font-medium transition ${
                   mode === 'normal'
-                    ? 'bg-[#0E1C29] font-medium text-[#EEF5FA]'
-                    : 'text-[#94A9BC] hover:text-[#EEF5FA]'
+                    ? 'bg-white text-[#0A2239] shadow-[0_2px_6px_rgba(10,41,71,0.08)]'
+                    : 'text-[#47627A] hover:text-[#0A2239]'
                 }`}
               >
                 Normal
@@ -196,71 +228,64 @@ export default function AttentionGuardBar() {
               <button
                 type="button"
                 onClick={() => handleModeChange('demo')}
-                className={`rounded-full px-2.5 py-1 transition ${
+                aria-pressed={mode === 'demo'}
+                className={`min-h-[44px] sm:min-h-[36px] rounded-full px-3.5 py-1 font-medium transition ${
                   mode === 'demo'
-                    ? 'bg-[#38BDF8]/20 font-medium text-[#38BDF8]'
-                    : 'text-[#94A9BC] hover:text-[#EEF5FA]'
+                    ? 'bg-white text-[#1B6391] shadow-[0_2px_6px_rgba(10,41,71,0.08)]'
+                    : 'text-[#47627A] hover:text-[#0A2239]'
                 }`}
               >
                 Demo Cepat
               </button>
             </div>
 
-            <span className="hidden text-[11px] text-[#94A9BC] md:inline">
-              Ambang: {presetLabel}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            {isActive ? (
-              <>
-                <span className="rounded-full border border-[rgba(148,197,224,0.14)] bg-[#0E1C29] px-2.5 py-1 tabular-nums text-[#EEF5FA]">
-                  Durasi {formatDuration(elapsedSec)}
-                </span>
-                <span className="rounded-full border border-[rgba(148,197,224,0.14)] bg-[#0E1C29] px-2.5 py-1 tabular-nums text-[#94A9BC]">
-                  {evaluation.recentSwitches}x pindah tab
-                </span>
-                <span
-                  className={`rounded-full border px-2.5 py-1 font-medium tabular-nums ${scoreBadgeClass}`}
-                >
-                  Fragmentasi {evaluation.fragmentationScore}%
-                </span>
-              </>
-            ) : (
-              <span className="text-xs text-[#94A9BC]">
-                Pantau durasi layar &amp; pindah tab secara lokal di browser.
-              </span>
-            )}
+            <button
+              type="button"
+              onClick={handleToggle}
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                isActive
+                  ? 'border border-[#B6E5DF] bg-[#E2F5F3] text-[#146C65] hover:bg-[#D4F0EC]'
+                  : 'btn-embossed-sky text-[#0A2947]'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`h-2 w-2 rounded-full ${
+                  isActive ? 'animate-pulse bg-[#1FB5A3]' : 'bg-[#0A2947]'
+                }`}
+              />
+              {isActive ? 'Hentikan Temani Kerja' : 'Mulai Temani Kerja'}
+            </button>
           </div>
         </div>
 
         {isActive && evaluation.shouldIntervene && (
           <div
             role="status"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#F59E0B]/35 bg-[#F59E0B]/10 px-3.5 py-2.5 text-xs text-[#EEF5FA]"
+            className="glass-card-coral mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs"
           >
             <div className="space-y-0.5">
-              <p className="font-semibold text-[#F59E0B]">
+              <p className="font-display text-sm font-bold text-[#B44318]">
                 Waktunya jeda 60 detik
               </p>
-              <p className="text-[#EEF5FA]/90">
+              <p className="text-[#0A2239]">
                 {evaluation.reason === 'pindah_tab'
-                  ? `Perpindahan tab tercatat ${evaluation.recentSwitches} kali dalam 10 menit terakhir — fokusmu mulai terpecah.`
-                  : 'Durasi fokus nonstop sudah melewati batas aman — lepaskan pandangan dari layar sejenak.'}
+                  ? `Perpindahan tab tercatat ${evaluation.recentSwitches} kali dalam 10 menit terakhir, sehingga fokusmu mulai terpecah.`
+                  : 'Durasi fokus nonstop sudah melewati batas aman. Lepaskan pandangan dari layar sejenak.'}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/tenang?autostart=1"
                 onClick={handleResetCycle}
-                className="rounded-lg bg-[#2DD4BF] px-3 py-1.5 font-semibold text-[#07111A] transition hover:bg-[#5EEAD4]"
+                className="btn-embossed-navy inline-flex min-h-[40px] items-center rounded-full px-4 py-2 text-xs font-semibold text-white"
               >
                 Istirahat 60 Detik →
               </Link>
               <button
                 type="button"
                 onClick={handleResetCycle}
-                className="rounded-lg border border-[rgba(148,197,224,0.2)] px-3 py-1.5 text-[#94A9BC] transition hover:text-[#EEF5FA]"
+                className="chip-raised inline-flex min-h-[40px] items-center rounded-full px-3.5 py-2 text-xs font-medium text-[#47627A] hover:text-[#0A2239]"
               >
                 Tutup &amp; Reset
               </button>
