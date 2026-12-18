@@ -11,6 +11,15 @@ test('checkRateLimit mengizinkan sampai maxRequests dalam jendela waktu dan memb
   assert.equal(checkRateLimit(key, 2, 60_000, 62_000), true);
 });
 
+test('checkRateLimit tetap stabil dan tidak meluap saat menerima ribuan IP unik dalam satu jendela', () => {
+  const now = 500_000;
+  for (let i = 0; i < 2200; i += 1) {
+    assert.equal(checkRateLimit(`flood-ip-${i}`, 2, 60_000, now), true);
+  }
+  assert.equal(checkRateLimit('flood-ip-2199', 2, 60_000, now + 100), true);
+  assert.equal(checkRateLimit('flood-ip-2199', 2, 60_000, now + 200), false);
+});
+
 test('transkrip krisis langsung berhenti lokal tanpa memanggil fetch Gemini', async () => {
   let called = false;
   const res = await analyzeTranscriptHybrid(

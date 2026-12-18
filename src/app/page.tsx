@@ -8,7 +8,7 @@ import {
   createMicMonitor,
   type MicMonitor,
 } from '@/lib/audio-engine';
-import { detectCrisis } from '@/lib/crisis-guard';
+import { buildCrisisResult, detectCrisis } from '@/lib/crisis-guard';
 import { analyzeLocally } from '@/lib/local-analyzer';
 import {
   getBestRecoveryRecipe,
@@ -172,21 +172,25 @@ export default function StudioCurhatPage() {
       setIsAnalyzing(true);
 
       let analysis: AnalysisResult;
-      try {
-        const res = await fetch('/api/analyze', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            transcript: cleaned,
-            ...(audioMetrics ? { audioMetrics } : {}),
-          }),
-        });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+      if (detectCrisis(cleaned)) {
+        analysis = buildCrisisResult(audioMetrics);
+      } else {
+        try {
+          const res = await fetch('/api/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              transcript: cleaned,
+              ...(audioMetrics ? { audioMetrics } : {}),
+            }),
+          });
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          analysis = (await res.json()) as AnalysisResult;
+        } catch {
+          analysis = analyzeLocally(cleaned, audioMetrics);
         }
-        analysis = (await res.json()) as AnalysisResult;
-      } catch {
-        analysis = analyzeLocally(cleaned, audioMetrics);
       }
 
       const newSession: UnloadSession = {

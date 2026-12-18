@@ -30,10 +30,35 @@ function sanitizeAudioMetrics(raw: unknown): AudioMetrics | undefined {
   };
 }
 
+const MAX_BODY_BYTES = 16_384;
+
 export async function POST(request: Request): Promise<Response> {
+  const contentType = request.headers.get('content-type')?.toLowerCase() ?? '';
+  if (!contentType.includes('application/json')) {
+    return Response.json(
+      { error: 'Content-Type wajib application/json.' },
+      { status: 415 },
+    );
+  }
+
+  const contentLength = Number(request.headers.get('content-length') ?? '0');
+  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+    return Response.json(
+      { error: 'Ukuran permintaan terlalu besar.' },
+      { status: 413 },
+    );
+  }
+
   let body: Record<string, unknown>;
   try {
-    const parsed: unknown = await request.json();
+    const rawBody = await request.text();
+    if (rawBody.length > MAX_BODY_BYTES) {
+      return Response.json(
+        { error: 'Ukuran permintaan terlalu besar.' },
+        { status: 413 },
+      );
+    }
+    const parsed: unknown = JSON.parse(rawBody);
     if (!parsed || typeof parsed !== 'object') {
       return Response.json({ error: 'Format permintaan tidak valid.' }, { status: 400 });
     }
@@ -62,8 +87,11 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  const forwarded = request.headers.get('x-forwarded-for');
-  const ip = forwarded?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || 'anonymous';
+  const ip =
+    request.headers.get('x-real-ip')?.trim() ||
+    request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() ||
+    request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ||
+    'anonymous';
 
   const result = await analyzeTranscriptHybrid(
     { transcript, audioMetrics },
