@@ -1,1 +1,270 @@
 @import "tailwindcss";
+
+:root {
+  --ocean-canvas: #f4f8fb;
+  --ocean-surface: #ffffff;
+  --ocean-mist: #e9f2f8;
+  --ocean-link: #dceef9;
+  --ocean-sky: #9fd8f0;
+  --ocean-seafoam: #e2f5f3;
+  --ocean-coral-bg: #fff2ea;
+  --ocean-maritime: #0a2947;
+  --ocean-maritime-elev: #143a5e;
+  --ocean-ink: #0a2239;
+  --ocean-slate: #47627a;
+  --ocean-cerulean: #1b6391;
+  --ocean-teal: #146c65;
+  --ocean-teal-ring: #1fb5a3;
+  --ocean-coral-text: #b44318;
+  --ocean-coral-ring: #e06d44;
+  --ocean-amber-ring: #d97706;
+  --ocean-border: #cfe0ee;
+  --ocean-dim-bg: #06111b;
+  --ocean-dim-card: #0d1e2e;
+}
+
+@layer base {
+  html {
+    background-color: var(--ocean-canvas);
+    color: var(--ocean-ink);
+    font-family: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+    background-color: var(--ocean-canvas);
+    color: var(--ocean-ink);
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="range"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :where(a[href], button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2.5px solid var(--ocean-cerulean);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-bricolage), var(--font-dm-sans), system-ui, sans-serif;
+}
+
+.font-quote {
+  font-family: var(--font-fraunces), Georgia, serif;
+}
+
+/* Tactile Embossed Ceramic-Glass Surface (matches Figma Tactile / Embossed Glass Card) */
+.glass-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.9) 100%);
+  border: 1.5px solid rgba(207, 224, 238, 0.92);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.96),
+    inset 0 -3px 5px rgba(10, 34, 57, 0.05),
+    0 2px 4px rgba(10, 34, 57, 0.04),
+    0 14px 30px -6px rgba(10, 41, 71, 0.09);
+  backdrop-filter: blur(10px);
+}
+
+.glass-card-link {
+  background: linear-gradient(180deg, rgba(230, 243, 252, 0.95) 0%, rgba(220, 238, 249, 0.92) 100%);
+  border: 1.5px solid rgba(190, 219, 239, 0.92);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.9),
+    inset 0 -3px 5px rgba(10, 41, 71, 0.06),
+    0 14px 30px -6px rgba(10, 41, 71, 0.08);
+}
+
+.glass-card-seafoam {
+  background: linear-gradient(180deg, rgba(233, 249, 247, 0.95) 0%, rgba(226, 245, 243, 0.92) 100%);
+  border: 1.5px solid rgba(182, 229, 223, 0.92);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.9),
+    inset 0 -3px 5px rgba(20, 108, 101, 0.06),
+    0 14px 30px -6px rgba(10, 41, 71, 0.08);
+}
+
+.glass-card-coral {
+  background: linear-gradient(180deg, rgba(255, 246, 240, 0.96) 0%, rgba(255, 242, 234, 0.94) 100%);
+  border: 1.5px solid rgba(248, 208, 186, 0.95);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.92),
+    inset 0 -3px 5px rgba(180, 67, 24, 0.06),
+    0 14px 30px -6px rgba(10, 41, 71, 0.08);
+}
+
+/* Maritime Deep Ocean Frosted Glass (matches Figma Tactile / Dark Frosted Glass) */
+.glass-card-dark {
+  background: linear-gradient(180deg, rgba(16, 48, 80, 0.96) 0%, rgba(10, 41, 71, 0.98) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.22),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.4),
+    0 14px 32px -6px rgba(6, 17, 27, 0.26);
+}
+
+/* Tactile Embossed Pill Controls */
+.btn-embossed-navy {
+  background: linear-gradient(180deg, #11385e 0%, #0a2947 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.26),
+    inset 0 -3px 4px rgba(0, 0, 0, 0.3),
+    0 8px 18px -4px rgba(10, 41, 71, 0.28);
+  transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+}
+
+.btn-embossed-navy:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.btn-embossed-navy:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.32),
+    0 3px 8px -2px rgba(10, 41, 71, 0.22);
+}
+
+.btn-embossed-sky {
+  background: linear-gradient(180deg, #b6e3f7 0%, #9fd8f0 100%);
+  color: #0a2947;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.72),
+    inset 0 -3px 4px rgba(10, 41, 71, 0.14),
+    0 8px 18px -4px rgba(10, 41, 71, 0.2);
+  transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+}
+
+.btn-embossed-sky:hover:not(:disabled) {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+.btn-embossed-sky:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.chip-raised {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 250, 253, 0.92) 100%);
+  border: 1.25px solid rgba(207, 224, 238, 0.95);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.94),
+    inset 0 -2px 3px rgba(10, 34, 57, 0.05),
+    0 4px 10px -3px rgba(10, 41, 71, 0.08);
+  transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+
+.chip-raised:hover:not(:disabled) {
+  border-color: rgba(159, 216, 240, 0.95);
+}
+
+/* Calm 6-second Ocean Motion (matches Figma Motion keyframes) */
+@keyframes ocean-wave-back {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-64px, 0, 0);
+  }
+}
+
+@keyframes ocean-wave-front {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(58px, 0, 0);
+  }
+}
+
+@keyframes ocean-bubble-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.48;
+  }
+  50% {
+    transform: translate3d(0, -28px, 0);
+    opacity: 0.92;
+  }
+}
+
+@keyframes mascot-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes release-fade {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0.54;
+    transform: translateY(1px);
+  }
+}
+
+.animate-wave-back {
+  animation: ocean-wave-back 6s ease-in-out infinite;
+}
+
+.animate-wave-front {
+  animation: ocean-wave-front 6s ease-in-out infinite;
+}
+
+.animate-bubble {
+  animation: ocean-bubble-float 6s ease-in-out infinite;
+}
+
+.animate-bob {
+  animation: mascot-bob 6s ease-in-out infinite;
+}
+
+.release-out {
+  animation: release-fade 280ms ease forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-wave-back,
+  .animate-wave-front,
+  .animate-bubble,
+  .animate-bob {
+    animation: none !important;
+  }
+
+  .btn-embossed-navy,
+  .btn-embossed-sky,
+  .chip-raised {
+    transition: none !important;
+  }
+}
