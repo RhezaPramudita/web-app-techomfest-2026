@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BREATHING_PATTERNS, getBreathingSnapshot } from '../src/lib/breathing.ts';
+import {
+  BREATHING_PATTERNS,
+  getAmbientSoundLabel,
+  getBreathingSnapshot,
+} from '../src/lib/breathing.ts';
 
 test('BREATHING_PATTERNS memiliki total durasi 64 dtk untuk Box dan 57 dtk untuk 4-7-8', () => {
   assert.equal(BREATHING_PATTERNS.box.totalDurationSec, 64);
@@ -29,4 +33,11 @@ test('getBreathingSnapshot menghitung fase, skala orb, dan penyelesaian dengan a
   assert.equal(extra.completed, false);
   assert.equal(extra.totalCycles, 4);
   assert.equal(extra.cycleIndex, 4);
+});
+
+test('getAmbientSoundLabel mengembalikan label konsisten untuk seluruh suara ambient', () => {
+  assert.equal(getAmbientSoundLabel('none'), 'Hening');
+  assert.equal(getAmbientSoundLabel('rain'), 'Hujan Lembut');
+  assert.equal(getAmbientSoundLabel('ocean'), 'Laut Dalam');
+  assert.equal(getAmbientSoundLabel('brown'), 'Brown Noise');
 });

@@ -338,9 +338,14 @@ export function createAmbientSynth(): AmbientSynth {
   let activeSources: Array<AudioBufferSourceNode | OscillatorNode> = [];
   let currentSound: AmbientSound = 'none';
   let currentVolume = 0.45;
+  let stopTimer: ReturnType<typeof setTimeout> | null = null;
   let disposed = false;
 
   const cleanupGraph = () => {
+    if (stopTimer !== null) {
+      clearTimeout(stopTimer);
+      stopTimer = null;
+    }
     for (const src of activeSources) {
       try {
         src.stop();
@@ -486,11 +491,20 @@ export function createAmbientSynth(): AmbientSynth {
 
     stop(): void {
       currentSound = 'none';
-      if (masterGain && sharedAudioContext && sharedAudioContext.state !== 'closed') {
+      if (stopTimer !== null) {
+        clearTimeout(stopTimer);
+        stopTimer = null;
+      }
+      if (masterGain && sharedAudioContext && sharedAudioContext.state === 'running') {
         const now = sharedAudioContext.currentTime;
         masterGain.gain.cancelScheduledValues(now);
         masterGain.gain.setValueAtTime(masterGain.gain.value, now);
         masterGain.gain.linearRampToValueAtTime(0, now + 0.08);
+        stopTimer = setTimeout(() => {
+          stopTimer = null;
+          cleanupGraph();
+        }, 95);
+        return;
       }
       cleanupGraph();
     },

@@ -25,5 +25,6 @@ npm-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local planning scratch
+# local planning scratch & next.js generated agent file
 .superpowers/
+AGENTS.md

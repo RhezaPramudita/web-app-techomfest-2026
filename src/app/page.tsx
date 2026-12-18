@@ -8,7 +8,7 @@ import {
   createMicMonitor,
   type MicMonitor,
 } from '@/lib/audio-engine';
-import { DEMO_SCENARIOS, type DemoScenario } from '@/lib/demo-data';
+import { detectCrisis } from '@/lib/crisis-guard';
 import { analyzeLocally } from '@/lib/local-analyzer';
 import {
   getBestRecoveryRecipe,
@@ -62,24 +62,6 @@ function countWords(text: string): number {
   const trimmed = text.trim();
   if (!trimmed) return 0;
   return trimmed.split(/\s+/).length;
-}
-
-function PlayBadge({ dark }: { dark?: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-        dark ? 'btn-embossed-sky' : 'btn-embossed-navy'
-      }`}
-    >
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-        <path
-          d="M8 5.5v13l11-6.5-11-6.5Z"
-          fill={dark ? '#0A2947' : '#9FD8F0'}
-        />
-      </svg>
-    </span>
-  );
 }
 
 export default function StudioCurhatPage() {
@@ -175,11 +157,11 @@ export default function StudioCurhatPage() {
   const runAnalysis = useCallback(
     async (
       rawText: string,
-      mode: 'voice' | 'text' | 'demo',
+      mode: 'voice' | 'text',
       audioMetrics?: AudioMetrics,
     ) => {
       const cleaned = rawText.trim();
-      if (cleaned.length < 10) {
+      if (cleaned.length < 10 && !detectCrisis(cleaned)) {
         setErrorMessage(
           'Ceritakan sedikit lebih panjang (minimal 10 karakter) agar Reda bisa memetakan bebanmu.',
         );
@@ -273,6 +255,16 @@ export default function StudioCurhatPage() {
           setMicNotice(
             'Izin mikrofon belum aktif. Kamu tetap bisa menuliskan isi kepalamu dengan tenang di bawah.',
           );
+        } else if (
+          ev.error === 'network' ||
+          ev.error === 'audio-capture' ||
+          ev.error === 'language-not-supported'
+        ) {
+          stopRecordingHandles(0);
+          setInputMode('text');
+          setMicNotice(
+            'Transkrip suara otomatis sedang tidak tersedia di browser atau jaringan ini. Kamu tetap bisa menuliskan isi kepalamu di bawah.',
+          );
         }
       };
 
@@ -313,15 +305,16 @@ export default function StudioCurhatPage() {
 
   const handleFinishVoice = async () => {
     const finalText = combinedTranscript.trim();
+    if (finalText.length < 10 && !detectCrisis(finalText)) {
+      setErrorMessage(
+        'Belum cukup teks untuk diurai (minimal 10 karakter). Lanjutkan berbicara atau ketik singkat di kotak transkrip.',
+      );
+      return;
+    }
     const metrics = stopRecordingHandles(countWords(finalText));
     setTranscript(finalText);
     setInterimTranscript('');
     await runAnalysis(finalText, 'voice', metrics);
-  };
-
-  const handleDemoScenario = async (scenario: DemoScenario) => {
-    if (isRecording) stopRecordingHandles(0);
-    await runAnalysis(scenario.transcript, 'demo', scenario.audioMetrics);
   };
 
   const handleNewSession = () => {
@@ -408,6 +401,7 @@ export default function StudioCurhatPage() {
               <textarea
                 id="live-transcript-edit"
                 rows={4}
+                maxLength={3000}
                 value={combinedTranscript}
                 onChange={(e) => {
                   setTranscript(e.target.value);
@@ -461,27 +455,20 @@ export default function StudioCurhatPage() {
   }
 
   /* ---------------------------------------------------------------------- */
-  /* VIEW 1 & VIEW 3: STUDIO CURHAT (SUARA IDLE | KETIK + SCENARIO DECK)    */
+  /* VIEW 1 & VIEW 3: STUDIO CURHAT (SUARA IDLE | KETIK)                    */
   /* ---------------------------------------------------------------------- */
-  const [scenario1, scenario2, scenario3] = DEMO_SCENARIOS;
-
   return (
-    <main className="mx-auto w-full max-w-[1380px] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-      <div className="grid items-center gap-8 xl:grid-cols-[1.28fr_1fr]">
-        {/* LEFT COLUMN: Open Editorial Heading + Mode Switch + Voice/Text Stage */}
-        <section className="space-y-5">
+    <main className="mx-auto flex min-h-[calc(100dvh-10.5rem)] w-full max-w-3xl flex-col justify-center px-4 py-8 sm:px-6 lg:py-12">
+      <section className="flex flex-col items-center space-y-6">
           {inputMode === 'voice' ? (
-            <div className="space-y-3">
-              <h1 className="font-display text-3xl font-bold tracking-tight text-[#0A2239] sm:text-[42px] sm:leading-[1.12]">
+            <div className="space-y-3 text-center">
+              <h1 className="font-display max-w-2xl text-balance text-3xl font-bold tracking-tight text-[#0A2239] sm:text-[44px] sm:leading-[1.12]">
                 Keluarkan dulu apa yang{' '}
                 <span className="text-[#1B6391]">memenuhi kepalamu.</span>
               </h1>
-              <p className="max-w-xl text-sm leading-relaxed text-[#47627A] sm:text-[15px]">
-                Ceritakan ke Olo lewat suara atau ketikan. Reda merapikannya menjadi peta beban dan maksimal 2 langkah kecil tanpa menyimpan curhatan di server.
-              </p>
             </div>
           ) : (
-            <div className="flex items-start gap-4">
+            <div className="flex flex-col items-center gap-3 text-center">
               <div className="chip-raised flex h-16 w-16 shrink-0 items-center justify-center rounded-full">
                 <img
                   src="/mascots/bubu.svg"
@@ -492,11 +479,11 @@ export default function StudioCurhatPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A2239] sm:text-3xl">
+                <h1 className="font-display text-balance text-3xl font-bold tracking-tight text-[#0A2239] sm:text-4xl">
                   Tuliskan saja yang sedang{' '}
                   <span className="text-[#1B6391]">memberatkan.</span>
                 </h1>
-                <p className="max-w-xl text-sm leading-relaxed text-[#47627A]">
+                <p className="mx-auto max-w-xl text-sm leading-relaxed text-[#47627A]">
                   Bubu membantu memilah mana yang bisa kamu kendalikan hari ini dan mana yang boleh dilepaskan dulu.
                 </p>
               </div>
@@ -593,7 +580,7 @@ export default function StudioCurhatPage() {
           {micNotice && (
             <div
               role="status"
-              className="flex items-start gap-3 rounded-2xl border border-[#F8D0BA] bg-[#FFF2EA] px-4 py-3 text-xs leading-relaxed text-[#1B6391]"
+              className="flex w-full items-start gap-3 rounded-2xl border border-[#F8D0BA] bg-[#FFF2EA] px-4 py-3 text-xs leading-relaxed text-[#1B6391]"
             >
               <svg
                 width="18"
@@ -617,7 +604,7 @@ export default function StudioCurhatPage() {
 
           {inputMode === 'voice' ? (
             /* Embossed Ceramic-Glass Voice Stage Card */
-            <div className="glass-card flex flex-col items-center gap-6 rounded-[28px] p-6 text-center sm:flex-row sm:p-8 sm:text-left">
+            <div className="glass-card flex w-full flex-col items-center gap-7 rounded-[28px] p-6 text-center sm:flex-row sm:px-9 sm:py-9 sm:text-left">
               <AudioOrb mode="idle" size={236} priority />
 
               <div className="space-y-4">
@@ -628,9 +615,18 @@ export default function StudioCurhatPage() {
                       : 'Olo siap mendengarkan.'}
                   </h2>
                   <p className="text-sm leading-relaxed text-[#47627A]">
-                    Cukup bicara 30 sampai 90 detik secara alami. Audio mikrofon diproses 100% lokal di perangkatmu.
+                    Ceritakan ke Olo lewat suara atau ketikan. Reda merapikannya menjadi peta beban dan maksimal 2 langkah kecil tanpa menyimpan curhatan di server.
                   </p>
                 </div>
+
+                {errorMessage && (
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-[#F8D0BA] bg-[#FFF2EA] px-3.5 py-2 text-xs font-medium text-[#B44318]"
+                  >
+                    {errorMessage}
+                  </p>
+                )}
 
                 <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
                   <button
@@ -684,7 +680,7 @@ export default function StudioCurhatPage() {
                 e.preventDefault();
                 void runAnalysis(transcript, 'text');
               }}
-              className="glass-card space-y-3.5 rounded-[24px] p-5 sm:p-6"
+              className="glass-card w-full space-y-3.5 rounded-[24px] p-5 sm:p-6"
             >
               <div className="flex items-center justify-between gap-2">
                 <label
@@ -735,195 +731,6 @@ export default function StudioCurhatPage() {
             </form>
           )}
         </section>
-
-        {/* RIGHT COLUMN: Asymmetric ToyCAD-Style 1-Click Demo Scenarios Deck */}
-        <aside aria-label="Skenario contoh satu klik" className="space-y-3">
-          <p className="text-xs font-semibold text-[#47627A]">
-            Atau coba skenario contoh dalam 1 klik
-          </p>
-
-          {inputMode === 'voice' ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {/* Tall Link Water Card (Scenario 1 + Olo) */}
-              {scenario1 && (
-                <button
-                  type="button"
-                  disabled={isAnalyzing}
-                  onClick={() => void handleDemoScenario(scenario1)}
-                  className="glass-card-link group flex flex-col justify-between gap-4 rounded-[26px] p-5 text-left transition hover:-translate-y-0.5 sm:min-h-[456px]"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-[#47627A]">
-                        Skenario 01 · {scenario1.timeLabel}
-                      </span>
-                      <PlayBadge />
-                    </div>
-                    <h3 className="font-display text-2xl font-bold leading-tight text-[#0A2239]">
-                      {scenario1.label}
-                    </h3>
-                    <p className="text-sm leading-relaxed text-[#47627A]">
-                      Tugas besok, revisi panitia mendadak, dan kurang tidur menumpuk bersamaan.
-                    </p>
-                  </div>
-                  <div className="flex justify-center pt-2">
-                    <img
-                      src="/mascots/olo.svg"
-                      alt=""
-                      aria-hidden="true"
-                      width={142}
-                      height={142}
-                      className="animate-bob transition-transform group-hover:scale-105"
-                    />
-                  </div>
-                </button>
-              )}
-
-              {/* Stacked Pair: Seafoam Card (Bubu) + Maritime Navy Card (Turi) */}
-              <div className="flex flex-col gap-4">
-                {scenario2 && (
-                  <button
-                    type="button"
-                    disabled={isAnalyzing}
-                    onClick={() => void handleDemoScenario(scenario2)}
-                    className="glass-card-seafoam group flex flex-1 flex-col justify-between gap-3 rounded-[24px] p-5 text-left transition hover:-translate-y-0.5"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="space-y-1">
-                        <span className="text-xs font-medium text-[#146C65]">
-                          Skenario 02 · {scenario2.timeLabel}
-                        </span>
-                        <h3 className="font-display text-lg font-bold leading-snug text-[#0A2239]">
-                          {scenario2.label}
-                        </h3>
-                      </div>
-                      <span
-                        aria-hidden="true"
-                        className="chip-raised inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
-                      >
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                          <path d="M8 5.5v13l11-6.5-11-6.5Z" fill="#0A2947" />
-                        </svg>
-                      </span>
-                    </div>
-
-                    <div className="flex items-end justify-between gap-3">
-                      <p className="text-xs leading-relaxed text-[#146C65]">
-                        Pikiran berputar soal capaian teman.
-                      </p>
-                      <img
-                        src="/mascots/bubu.svg"
-                        alt=""
-                        aria-hidden="true"
-                        width={78}
-                        height={78}
-                        className="animate-bob shrink-0 transition-transform group-hover:scale-105"
-                      />
-                    </div>
-                  </button>
-                )}
-
-                {scenario3 && (
-                  <button
-                    type="button"
-                    disabled={isAnalyzing}
-                    onClick={() => void handleDemoScenario(scenario3)}
-                    className="glass-card-dark group flex flex-1 flex-col justify-between gap-3 rounded-[24px] p-5 text-left text-white transition hover:-translate-y-0.5"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="space-y-1">
-                        <span className="text-xs font-medium text-[#BBD9EC]">
-                          Skenario 03 · {scenario3.timeLabel}
-                        </span>
-                        <h3 className="font-display text-lg font-bold leading-snug text-white">
-                          {scenario3.label}
-                        </h3>
-                      </div>
-                      <PlayBadge dark />
-                    </div>
-
-                    <div className="flex items-end justify-between gap-3">
-                      <p className="text-xs leading-relaxed text-[#BBD9EC]">
-                        Rapat bertumpuk dan layar seharian.
-                      </p>
-                      <img
-                        src="/mascots/turi.svg"
-                        alt=""
-                        aria-hidden="true"
-                        width={78}
-                        height={78}
-                        className="animate-bob shrink-0 transition-transform group-hover:scale-105"
-                      />
-                    </div>
-                  </button>
-                )}
-              </div>
-            </div>
-          ) : (
-            /* Type Mode: 3 Compact Horizontal Tactile Scenario Cards */
-            <div className="space-y-3.5">
-              {DEMO_SCENARIOS.map((sc, idx) => {
-                const variant =
-                  idx === 0
-                    ? {
-                        cardClass: 'glass-card-link',
-                        titleClass: 'text-[#0A2239]',
-                        subClass: 'text-[#47627A]',
-                        mascot: '/mascots/olo.svg',
-                        darkPlay: false,
-                        subtitle: 'Tugas besok, revisi panitia, tidur 4 jam',
-                      }
-                    : idx === 1
-                      ? {
-                          cardClass: 'glass-card-seafoam',
-                          titleClass: 'text-[#0A2239]',
-                          subClass: 'text-[#146C65]',
-                          mascot: '/mascots/bubu.svg',
-                          darkPlay: false,
-                          subtitle: 'Pikiran berputar soal capaian teman',
-                        }
-                      : {
-                          cardClass: 'glass-card-dark text-white',
-                          titleClass: 'text-white',
-                          subClass: 'text-[#BBD9EC]',
-                          mascot: '/mascots/turi.svg',
-                          darkPlay: true,
-                          subtitle: 'Rapat bertumpuk dan layar seharian',
-                        };
-                return (
-                  <button
-                    key={sc.id}
-                    type="button"
-                    disabled={isAnalyzing}
-                    onClick={() => void handleDemoScenario(sc)}
-                    className={`${variant.cardClass} flex min-h-[96px] w-full items-center justify-between gap-4 rounded-[22px] p-4 text-left transition hover:-translate-y-0.5`}
-                  >
-                    <div className="flex items-center gap-3.5">
-                      <img
-                        src={variant.mascot}
-                        alt=""
-                        aria-hidden="true"
-                        width={64}
-                        height={64}
-                        className="animate-bob shrink-0"
-                      />
-                      <div className="space-y-0.5">
-                        <p className={`font-display text-base font-bold ${variant.titleClass}`}>
-                          {sc.label}
-                        </p>
-                        <p className={`text-xs ${variant.subClass}`}>
-                          {variant.subtitle}
-                        </p>
-                      </div>
-                    </div>
-                    <PlayBadge dark={variant.darkPlay} />
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </aside>
-      </div>
     </main>
   );
 }

@@ -1,3 +1,4 @@
+import { buildCrisisResult, detectCrisis } from '@/lib/crisis-guard';
 import { analyzeTranscriptHybrid } from '@/lib/hybrid-analyzer';
 import type { AudioMetrics } from '@/lib/types';
 
@@ -42,12 +43,6 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const transcript = typeof body.transcript === 'string' ? body.transcript.trim() : '';
-  if (transcript.length < 10) {
-    return Response.json(
-      { error: 'Curhatan terlalu singkat, ceritakan minimal 10 karakter ya.' },
-      { status: 400 },
-    );
-  }
   if (transcript.length > 3000) {
     return Response.json(
       { error: 'Curhatan terlalu panjang (maksimal 3000 karakter).' },
@@ -55,9 +50,20 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
+  const audioMetrics = sanitizeAudioMetrics(body.audioMetrics);
+  if (detectCrisis(transcript)) {
+    return Response.json(buildCrisisResult(audioMetrics), { status: 200 });
+  }
+
+  if (transcript.length < 10) {
+    return Response.json(
+      { error: 'Curhatan terlalu singkat, ceritakan minimal 10 karakter ya.' },
+      { status: 400 },
+    );
+  }
+
   const forwarded = request.headers.get('x-forwarded-for');
   const ip = forwarded?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || 'anonymous';
-  const audioMetrics = sanitizeAudioMetrics(body.audioMetrics);
 
   const result = await analyzeTranscriptHybrid(
     { transcript, audioMetrics },

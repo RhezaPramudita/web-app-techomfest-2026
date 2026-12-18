@@ -20,7 +20,6 @@ import {
   getBestRecoveryRecipe,
   loadStore,
   recordRecovery,
-  type BestRecoveryRecipe,
 } from '@/lib/storage';
 import {
   parseBreathingParams,
@@ -44,7 +43,6 @@ export default function BreathingStudio() {
   const [volume, setVolume] = useState(0.5);
   const [sessionId, setSessionId] = useState<string | undefined>(undefined);
   const [linkedTriggers, setLinkedTriggers] = useState<TriggerTag[]>(['#Lainnya']);
-  const [bestRecipe, setBestRecipe] = useState<BestRecoveryRecipe | null>(null);
 
   const [isRunning, setIsRunning] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -101,7 +99,6 @@ export default function BreathingStudio() {
       recipe ? { pattern: recipe.pattern, sound: recipe.sound } : undefined,
     );
 
-    setBestRecipe(recipe);
     setPattern(parsed.pattern);
     setSound(parsed.sound);
     setSessionId(parsed.sessionId);
@@ -147,20 +144,21 @@ export default function BreathingStudio() {
         const maxDuration =
           (BREATHING_PATTERNS[pattern].cycles + extraCycles) *
           BREATHING_PATTERNS[pattern].cycleDurationSec;
-        if (next >= maxDuration) {
-          setIsRunning(false);
-          if (!completionChimedRef.current) {
-            completionChimedRef.current = true;
-            void playSoftChime();
-          }
-          return maxDuration;
-        }
-        return next;
+        return Math.min(next, maxDuration);
       });
     }, 50);
 
     return () => clearInterval(timer);
   }, [extraCycles, isRunning, pattern]);
+
+  useEffect(() => {
+    if (!snapshot.completed) return;
+    if (isRunning) setIsRunning(false);
+    if (!completionChimedRef.current) {
+      completionChimedRef.current = true;
+      void playSoftChime();
+    }
+  }, [isRunning, snapshot.completed]);
 
   const handleToggleRun = async () => {
     await unlockAudioContext();
@@ -235,14 +233,13 @@ export default function BreathingStudio() {
   };
 
   const handleCheckIn = (outcome: 'lebih_lega' | 'lumayan_tenang') => {
-    const updatedStore = recordRecovery({
+    recordRecovery({
       sessionId,
       triggers: linkedTriggers,
       pattern,
       sound,
       outcome,
     });
-    setBestRecipe(getBestRecoveryRecipe(updatedStore, linkedTriggers[0]));
     setSavedOutcome(outcome);
     synthRef.current?.stop();
   };
@@ -253,64 +250,65 @@ export default function BreathingStudio() {
   const ringDashOffset = ringCircumference * (1 - snapshot.overallProgress);
 
   return (
-    <div className="mx-auto w-full max-w-[1380px] px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#146C65]">
+    <div className="mx-auto w-full max-w-3xl px-4 py-2 sm:px-6">
+      <div className="mb-5 flex flex-col items-center space-y-3 text-center">
+        <div className="space-y-0.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#146C65]">
             Ruang Reda · Relaksasi 60 Detik
           </p>
-          <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#0A2239] sm:text-4xl">
+          <h1 className="font-display text-balance text-2xl font-extrabold tracking-tight text-[#0A2239] sm:text-3xl">
             Turunkan ritme napasmu sejenak
           </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-[#47627A]">
-            Panduan napas visual bersama Turi dan suara ambient prosedural langsung di browser tanpa mengunduh audio eksternal.
-          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <Link
-            href="/"
-            className="chip-raised inline-flex min-h-[44px] items-center rounded-full px-4 py-2 font-medium text-[#0A2239]"
-          >
-            ← Curhat
-          </Link>
-          <Link
-            href="/radar"
-            className="chip-raised inline-flex min-h-[44px] items-center rounded-full px-4 py-2 font-medium text-[#0A2239]"
-          >
-            Radar Burnout →
-          </Link>
+        {/* Pola Napas Toggle (selaras dengan toggle Suara | Ketik) */}
+        <div
+          role="tablist"
+          aria-label="Pilih pola napas"
+          className="chip-raised inline-flex flex-wrap items-center justify-center gap-1 rounded-full p-1"
+        >
+          {(['box', '478'] as const).map((key) => {
+            const cfg = BREATHING_PATTERNS[key];
+            const selected = pattern === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => handleSelectPattern(key)}
+                className={`inline-flex min-h-[40px] items-center gap-2 rounded-full px-5 py-1.5 text-xs font-medium transition sm:text-sm ${
+                  selected
+                    ? 'btn-embossed-navy text-white'
+                    : 'text-[#47627A] hover:text-[#0A2239]'
+                }`}
+              >
+                <span>{cfg.name}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {needsAudioUnlock && sound !== 'none' && (
-        <div className="glass-card-link mb-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl px-5 py-4 text-sm">
+        <div className="glass-card-link mb-3.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-xs">
           <p className="text-[#0A2239]">
-            Timer napas sudah berjalan. Browser menahan pemutaran suara otomatis, jadi ketuk tombol di kanan untuk menyalakan suara ambient.
+            Browser menahan pemutaran suara otomatis — ketuk tombol di kanan untuk menyalakan suara latar.
           </p>
           <button
             type="button"
             onClick={handleUnlockAudio}
-            className="btn-embossed-navy inline-flex min-h-[44px] items-center rounded-full px-5 py-2 text-xs font-semibold text-white"
+            className="btn-embossed-navy inline-flex min-h-[36px] items-center rounded-full px-4 py-1.5 text-xs font-semibold text-white"
           >
             Aktifkan Suara
           </button>
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1.18fr_0.82fr]">
-        {/* Panel Lingkaran Napas Utama */}
-        <section className="glass-card flex flex-col items-center justify-between rounded-[32px] p-6 text-center sm:p-8">
-          <div className="flex w-full flex-wrap items-center justify-between gap-2 text-xs font-medium text-[#47627A]">
-            <span className="rounded-full border border-[#CFE0EE] bg-[#F4F8FB] px-3 py-1">
-              Siklus {snapshot.cycleIndex} dari {snapshot.totalCycles}
-            </span>
-            <span className="rounded-full border border-[#CFE0EE] bg-[#F4F8FB] px-3 py-1 tabular-nums text-[#0A2239]">
-              Sisa {formatClock(snapshot.remainingTotalSec)}
-            </span>
-          </div>
-
-          <div className="relative my-6 flex h-64 w-64 items-center justify-center sm:h-72 sm:w-72">
+      <div className="space-y-4">
+        {/* Panel Lingkaran Napas Utama (Horizontal landscape selaras dengan kartu Olo) */}
+        <section className="glass-card flex flex-col items-center gap-6 rounded-[28px] p-6 text-center sm:flex-row sm:px-9 sm:py-7 sm:text-left">
+          <div className="relative flex h-48 w-48 shrink-0 items-center justify-center sm:h-52 sm:w-52">
             {/* Ring progress keseluruhan */}
             <svg
               viewBox="0 0 256 256"
@@ -343,236 +341,181 @@ export default function BreathingStudio() {
               mode="breathing"
               mascot="turi"
               breathScale={orbScale}
-              size={208}
+              size={160}
             />
           </div>
 
-          {/* Crisp Phase & Countdown Readout */}
-          <div className="mb-3 inline-flex items-center gap-3 rounded-full border border-[#B6E5DF] bg-[#E2F5F3]/90 px-5 py-2">
-            <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#146C65]">
-              {snapshot.completed
-                ? 'Selesai'
-                : isRunning || elapsedSec > 0
-                  ? snapshot.phase.label
-                  : 'Siap'}
-            </span>
-            <span className="h-4 w-px bg-[#B6E5DF]" aria-hidden="true" />
-            <span className="font-display text-2xl font-extrabold tabular-nums text-[#0A2239]">
-              {snapshot.completed
-                ? '✓'
-                : isRunning || elapsedSec > 0
-                  ? `${snapshot.phaseRemainingSec} dtk`
-                  : formatClock(patternConfig.totalDurationSec)}
-            </span>
-          </div>
-
-          <div className="min-h-[3.5rem] max-w-lg space-y-1">
-            <p className="font-display text-lg font-bold text-[#0A2239]">
-              {snapshot.completed
-                ? 'Satu putaran napas selesai. Tubuhmu baru saja mendapat jeda.'
-                : isRunning || elapsedSec > 0
-                  ? snapshot.phase.hint
-                  : patternConfig.description}
-            </p>
-            <p className="text-xs font-medium text-[#47627A]">
-              {patternConfig.name} · {patternConfig.badgeLabel}
-            </p>
-          </div>
-
-          {!snapshot.completed ? (
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={handleToggleRun}
-                className="btn-embossed-navy inline-flex min-h-[48px] items-center rounded-full px-7 py-3 text-sm font-semibold text-white"
-              >
-                {isRunning ? 'Jeda' : elapsedSec > 0 ? 'Lanjutkan' : 'Mulai Napas'}
-              </button>
-              <button
-                type="button"
-                onClick={handleReset}
-                disabled={elapsedSec === 0 && !isRunning}
-                className="chip-raised inline-flex min-h-[48px] items-center rounded-full px-5 py-3 text-sm font-medium text-[#47627A] hover:text-[#0A2239] disabled:opacity-45"
-              >
-                Ulang
-              </button>
-            </div>
-          ) : (
-            <div className="glass-card-seafoam mt-6 w-full rounded-3xl p-5 text-left">
-              {savedOutcome === null ? (
-                <div className="space-y-3">
-                  <p className="font-display text-base font-bold text-[#0A2239]">
-                    Bagaimana rasanya setelah jeda ini?
-                  </p>
-                  <div className="flex flex-wrap gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => handleCheckIn('lebih_lega')}
-                      className="btn-embossed-navy inline-flex min-h-[44px] items-center rounded-full px-5 py-2 text-xs font-semibold text-white"
-                    >
-                      Lebih lega
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleCheckIn('lumayan_tenang')}
-                      className="btn-embossed-sky inline-flex min-h-[44px] items-center rounded-full px-5 py-2 text-xs font-semibold text-[#0A2947]"
-                    >
-                      Lumayan tenang
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleExtraCycle}
-                      className="chip-raised inline-flex min-h-[44px] items-center rounded-full px-4 py-2 text-xs font-medium text-[#0A2239]"
-                    >
-                      Ulangi 1 putaran
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="font-display text-sm font-bold text-[#146C65]">
-                      Tercatat sebagai{' '}
-                      {savedOutcome === 'lebih_lega' ? '"Lebih lega"' : '"Lumayan tenang"'}
-                    </p>
-                    <p className="text-xs text-[#47627A]">
-                      Kombinasi ini disimpan ke Resep Pemulihan Pribadimu.
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={handleReset}
-                      className="chip-raised inline-flex min-h-[40px] items-center rounded-full px-4 py-2 text-xs font-medium text-[#0A2239]"
-                    >
-                      Sesi Lagi
-                    </button>
-                    <Link
-                      href="/radar"
-                      className="btn-embossed-navy inline-flex min-h-[40px] items-center rounded-full px-4 py-2 text-xs font-semibold text-white"
-                    >
-                      Lihat di Radar →
-                    </Link>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </section>
-
-        {/* Panel Konfigurasi Pola Napas & Suara Ambient */}
-        <aside className="space-y-5">
-          <div className="glass-card rounded-[28px] p-5 sm:p-6">
-            <div className="mb-3.5 flex items-center justify-between gap-2">
-              <h2 className="font-display text-base font-bold text-[#0A2239]">Pola Napas</h2>
-              {bestRecipe && (
-                <span className="rounded-full border border-[#B6E5DF] bg-[#E2F5F3] px-2.5 py-1 text-[11px] font-semibold text-[#146C65]">
-                  Andalanmu: {bestRecipe.pattern === 'box' ? 'Box' : '4-7-8'}
+          <div className="flex flex-1 flex-col items-center space-y-3.5 sm:items-start">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-[#B6E5DF] bg-[#E2F5F3]/90 px-4 py-1">
+                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#146C65]">
+                  {snapshot.completed
+                    ? 'Selesai'
+                    : isRunning || elapsedSec > 0
+                      ? snapshot.phase.label
+                      : 'Siap'}
                 </span>
-              )}
-            </div>
-            <div className="space-y-2.5">
-              {(['box', '478'] as const).map((key) => {
-                const cfg = BREATHING_PATTERNS[key];
-                const selected = pattern === key;
-                const isFavorite = bestRecipe?.pattern === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => handleSelectPattern(key)}
-                    aria-pressed={selected}
-                    className={`w-full rounded-2xl border p-4 text-left transition ${
-                      selected
-                        ? 'border-[#1B6391] bg-[#DCEEF9]/85 shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.9)]'
-                        : 'border-[#CFE0EE] bg-[#F4F8FB]/90 hover:border-[#9FD8F0] hover:bg-white'
-                    }`}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-display text-sm font-bold text-[#0A2239]">
-                        {cfg.name}
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        {isFavorite && (
-                          <span className="rounded-full border border-[#B6E5DF] bg-[#E2F5F3] px-2 py-0.5 text-[10px] font-semibold text-[#146C65]">
-                            Andalanmu
-                          </span>
-                        )}
-                        <span className="text-[11px] font-medium text-[#47627A]">
-                          {cfg.badgeLabel}
-                        </span>
-                      </div>
-                    </div>
-                    <p className="mt-1 text-xs leading-relaxed text-[#47627A]">
-                      {cfg.description}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+                <span className="h-3.5 w-px bg-[#B6E5DF]" aria-hidden="true" />
+                <span className="font-display text-lg font-extrabold tabular-nums text-[#0A2239]">
+                  {snapshot.completed
+                    ? '✓'
+                    : isRunning || elapsedSec > 0
+                      ? `${snapshot.phaseRemainingSec} dtk`
+                      : formatClock(patternConfig.totalDurationSec)}
+                </span>
+              </div>
 
-          <div className="glass-card rounded-[28px] p-5 sm:p-6">
-            <div className="mb-3.5 flex items-center justify-between gap-2">
-              <h2 className="font-display text-base font-bold text-[#0A2239]">
-                Suara Ambient Prosedural
-              </h2>
-              <span className="rounded-full border border-[#CFE0EE] bg-[#F4F8FB] px-2.5 py-0.5 text-[11px] font-medium text-[#47627A]">
-                Web Audio API
+              <span className="rounded-full border border-[#CFE0EE] bg-[#F4F8FB] px-3 py-1 text-xs font-medium tabular-nums text-[#47627A]">
+                Siklus {snapshot.cycleIndex}/{snapshot.totalCycles} · Sisa {formatClock(snapshot.remainingTotalSec)}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="space-y-1">
+              <p className="font-display text-balance text-lg font-bold leading-snug text-[#0A2239] sm:text-xl">
+                {snapshot.completed
+                  ? 'Satu putaran napas selesai. Tubuhmu baru saja mendapat jeda.'
+                  : isRunning || elapsedSec > 0
+                    ? snapshot.phase.hint
+                    : patternConfig.description}
+              </p>
+              <p className="text-xs font-medium text-[#47627A]">
+                {patternConfig.name} · {patternConfig.badgeLabel}
+              </p>
+            </div>
+
+            {!snapshot.completed ? (
+              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1 sm:justify-start">
+                <button
+                  type="button"
+                  onClick={handleToggleRun}
+                  className="btn-embossed-navy inline-flex min-h-[44px] items-center rounded-full px-7 py-2.5 text-sm font-semibold text-white"
+                >
+                  {isRunning ? 'Jeda' : elapsedSec > 0 ? 'Lanjutkan' : 'Mulai Napas'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  disabled={elapsedSec === 0 && !isRunning}
+                  className="chip-raised inline-flex min-h-[44px] items-center rounded-full px-5 py-2.5 text-sm font-medium text-[#47627A] hover:text-[#0A2239] disabled:opacity-45"
+                >
+                  Ulang
+                </button>
+              </div>
+            ) : (
+              <div className="glass-card-seafoam w-full rounded-2xl p-4 text-left">
+                {savedOutcome === null ? (
+                  <div className="space-y-2.5">
+                    <p className="font-display text-sm font-bold text-[#0A2239]">
+                      Bagaimana rasanya setelah jeda ini?
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleCheckIn('lebih_lega')}
+                        className="btn-embossed-navy inline-flex min-h-[40px] items-center rounded-full px-4 py-1.5 text-xs font-semibold text-white"
+                      >
+                        Lebih lega
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCheckIn('lumayan_tenang')}
+                        className="btn-embossed-sky inline-flex min-h-[40px] items-center rounded-full px-4 py-1.5 text-xs font-semibold text-[#0A2947]"
+                      >
+                        Lumayan tenang
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleExtraCycle}
+                        className="chip-raised inline-flex min-h-[40px] items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-[#0A2239]"
+                      >
+                        Ulangi 1 putaran
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="font-display text-sm font-bold text-[#146C65]">
+                        Tercatat sebagai{' '}
+                        {savedOutcome === 'lebih_lega' ? '"Lebih lega"' : '"Lumayan tenang"'}
+                      </p>
+                      <p className="text-xs text-[#47627A]">
+                        Kombinasi ini disimpan ke Resep Pemulihan Pribadimu.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={handleReset}
+                        className="chip-raised inline-flex min-h-[38px] items-center rounded-full px-3.5 py-1.5 text-xs font-medium text-[#0A2239]"
+                      >
+                        Sesi Lagi
+                      </button>
+                      <Link
+                        href="/radar"
+                        className="btn-embossed-navy inline-flex min-h-[38px] items-center rounded-full px-4 py-1.5 text-xs font-semibold text-white"
+                      >
+                        Lihat di Radar →
+                      </Link>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Panel Suara Ambient Prosedural */}
+        <aside>
+          <div className="glass-card rounded-[24px] p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-display text-sm font-bold text-[#0A2239]">
+                Suara Ambient
+              </h2>
+
+              <div className="flex items-center gap-2.5 text-xs font-medium text-[#47627A]">
+                <label htmlFor="ambient-volume" className="shrink-0">
+                  Volume
+                </label>
+                <input
+                  id="ambient-volume"
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={volume}
+                  onChange={(e) => handleVolumeChange(Number(e.target.value))}
+                  disabled={sound === 'none'}
+                  className="w-28 accent-[#1B6391] disabled:opacity-40 sm:w-36"
+                />
+                <span className="w-8 text-right tabular-nums text-[#0A2239]">
+                  {Math.round(volume * 100)}%
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {AMBIENT_SOUNDS.map((item) => {
                 const selected = sound === item.id;
-                const isFavorite =
-                  item.id !== 'none' && bestRecipe?.sound === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectSound(item.id)}
                     aria-pressed={selected}
-                    className={`min-h-[68px] rounded-2xl border p-3.5 text-left transition ${
+                    className={`rounded-2xl border px-3 py-2.5 text-left transition ${
                       selected
                         ? 'border-[#1B6391] bg-[#DCEEF9]/85 shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.9)]'
                         : 'border-[#CFE0EE] bg-[#F4F8FB]/90 hover:border-[#9FD8F0] hover:bg-white'
                     }`}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-1">
-                      <span className="text-xs font-bold text-[#0A2239]">
-                        {item.label}
-                      </span>
-                      {isFavorite && (
-                        <span className="rounded-full border border-[#B6E5DF] bg-[#E2F5F3] px-1.5 py-0.5 text-[10px] font-semibold text-[#146C65]">
-                          Andalanmu
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-1 text-[11px] text-[#47627A]">{item.subtitle}</p>
+                    <span className="block text-xs font-bold text-[#0A2239]">
+                      {item.label}
+                    </span>
+                    <p className="mt-0.5 text-[11px] text-[#47627A]">{item.subtitle}</p>
                   </button>
                 );
               })}
-            </div>
-
-            <div className="mt-5 space-y-2">
-              <div className="flex items-center justify-between text-xs font-medium text-[#47627A]">
-                <label htmlFor="ambient-volume">Volume Suara Latar</label>
-                <span className="tabular-nums text-[#0A2239]">
-                  {Math.round(volume * 100)}%
-                </span>
-              </div>
-              <input
-                id="ambient-volume"
-                type="range"
-                min={0}
-                max={1}
-                step={0.05}
-                value={volume}
-                onChange={(e) => handleVolumeChange(Number(e.target.value))}
-                disabled={sound === 'none'}
-                className="w-full accent-[#1B6391] disabled:opacity-40"
-              />
             </div>
           </div>
         </aside>

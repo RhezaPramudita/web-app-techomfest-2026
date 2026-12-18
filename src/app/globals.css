@@ -268,3 +268,135 @@
     transition: none !important;
   }
 }
+
+/* ========================================================================== */
+/* Deep-Ocean Dark Mode (toggled via html.dark in AppNav)                     */
+/* ========================================================================== */
+html.dark {
+  --ocean-canvas: #06111b;
+  --ocean-surface: #0e2133;
+  --ocean-ink: #eef5fa;
+  --ocean-slate: #9fc0da;
+  --ocean-border: rgba(148, 197, 224, 0.2);
+  color-scheme: dark;
+}
+
+html.dark,
+html.dark body {
+  background-color: #06111b !important;
+  color: #eef5fa !important;
+}
+
+html.dark .glass-card {
+  background: linear-gradient(180deg, rgba(16, 37, 57, 0.9) 0%, rgba(10, 26, 42, 0.94) 100%);
+  border-color: rgba(148, 197, 224, 0.16);
+  box-shadow:
+    inset 0 1.5px 2px rgba(159, 216, 240, 0.12),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.35),
+    0 14px 30px -6px rgba(0, 0, 0, 0.45);
+}
+
+html.dark .glass-card-link {
+  background: linear-gradient(180deg, rgba(19, 50, 78, 0.9) 0%, rgba(12, 34, 56, 0.94) 100%);
+  border-color: rgba(125, 211, 252, 0.22);
+  box-shadow:
+    inset 0 1.5px 2px rgba(159, 216, 240, 0.14),
+    0 14px 30px -6px rgba(0, 0, 0, 0.45);
+}
+
+html.dark .glass-card-seafoam {
+  background: linear-gradient(180deg, rgba(14, 54, 56, 0.88) 0%, rgba(10, 38, 42, 0.94) 100%);
+  border-color: rgba(94, 234, 212, 0.22);
+  box-shadow:
+    inset 0 1.5px 2px rgba(94, 234, 212, 0.12),
+    0 14px 30px -6px rgba(0, 0, 0, 0.45);
+}
+
+html.dark .glass-card-coral {
+  background: linear-gradient(180deg, rgba(64, 30, 26, 0.9) 0%, rgba(44, 20, 18, 0.95) 100%);
+  border-color: rgba(251, 146, 114, 0.3);
+  box-shadow:
+    inset 0 1.5px 2px rgba(251, 146, 114, 0.12),
+    0 14px 30px -6px rgba(0, 0, 0, 0.45);
+}
+
+html.dark .glass-card-dark {
+  background: linear-gradient(180deg, rgba(11, 31, 50, 0.96) 0%, rgba(7, 21, 35, 0.98) 100%);
+  border-color: rgba(159, 216, 240, 0.22);
+}
+
+html.dark .chip-raised {
+  background: linear-gradient(180deg, rgba(20, 45, 69, 0.92) 0%, rgba(13, 33, 52, 0.95) 100%);
+  border-color: rgba(148, 197, 224, 0.2);
+  box-shadow:
+    inset 0 1.5px 2px rgba(159, 216, 240, 0.12),
+    0 4px 10px -3px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .chip-raised:hover:not(:disabled) {
+  border-color: rgba(125, 211, 252, 0.45);
+}
+
+html.dark .btn-embossed-navy {
+  background: linear-gradient(180deg, #215a85 0%, #154062 100%);
+  border-color: rgba(159, 216, 240, 0.32);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.22),
+    0 8px 18px -4px rgba(0, 0, 0, 0.45);
+}
+
+/* Text color remapping for consistent WCAG AA+ contrast */
+html.dark .text-\[\#0A2239\] { color: #eef5fa !important; }
+html.dark .text-\[\#47627A\] { color: #9fc0da !important; }
+html.dark .text-\[\#1B6391\] { color: #7dd3fc !important; }
+html.dark .text-\[\#146C65\] { color: #5eead4 !important; }
+html.dark .text-\[\#146C65\]\/80 { color: rgba(94, 234, 212, 0.82) !important; }
+html.dark .text-\[\#B44318\] { color: #fb9272 !important; }
+html.dark .text-\[\#8F4F06\],
+html.dark .text-\[\#92400E\] { color: #fcd34d !important; }
+html.dark .hover\:text-\[\#0A2239\]:hover { color: #ffffff !important; }
+
+/* Surface & pill background remapping */
+html.dark .bg-\[\#F4F8FB\],
+html.dark .bg-\[\#F4F8FB\]\/85,
+html.dark .bg-\[\#F4F8FB\]\/90 { background-color: rgba(10, 24, 38, 0.88) !important; }
+html.dark .bg-\[\#E9F2F8\] { background-color: rgba(20, 46, 70, 0.88) !important; }
+html.dark .bg-\[\#DCEEF9\],
+html.dark .bg-\[\#DCEEF9\]\/85,
+html.dark .bg-\[\#DCEEF9\]\/80,
+html.dark .bg-\[\#DCEEF9\]\/60 { background-color: rgba(24, 62, 95, 0.82) !important; }
+html.dark .bg-\[\#E2F5F3\],
+html.dark .bg-\[\#E2F5F3\]\/90,
+html.dark .bg-\[\#E2F5F3\]\/75 { background-color: rgba(15, 64, 66, 0.8) !important; }
+html.dark .bg-\[\#FFF2EA\] { background-color: rgba(68, 30, 24, 0.82) !important; }
+html.dark .bg-\[\#FEF6E4\],
+html.dark .bg-\[\#FFFBEB\] { background-color: rgba(66, 46, 15, 0.82) !important; }
+html.dark .bg-white,
+html.dark .bg-white\/80 { background-color: rgba(14, 33, 51, 0.92) !important; }
+html.dark .hover\:bg-\[\#E9F2F8\]:hover,
+html.dark .hover\:bg-\[\#E9F2F8\]\/80:hover,
+html.dark .hover\:bg-white:hover { background-color: rgba(26, 56, 84, 0.9) !important; }
+html.dark .hover\:bg-\[\#D4F0EC\]:hover { background-color: rgba(20, 82, 84, 0.88) !important; }
+html.dark .hover\:bg-\[\#FFE6D7\]:hover { background-color: rgba(92, 38, 30, 0.88) !important; }
+
+/* Border remapping */
+html.dark .border-\[\#CFE0EE\],
+html.dark .border-\[\#BEDBEF\] { border-color: rgba(148, 197, 224, 0.22) !important; }
+html.dark .border-\[\#B6E5DF\] { border-color: rgba(94, 234, 212, 0.3) !important; }
+html.dark .border-\[\#F2B89B\],
+html.dark .border-\[\#F8D0BA\] { border-color: rgba(251, 146, 114, 0.34) !important; }
+html.dark .border-\[\#E9C98A\],
+html.dark .border-\[\#FDE68A\] { border-color: rgba(252, 211, 77, 0.34) !important; }
+
+/* SVG charts, gauges, and icons */
+html.dark svg line[stroke="#DCE9F2"],
+html.dark svg path[stroke="#DCE9F2"],
+html.dark svg circle[stroke="#DCE9F2"] { stroke: rgba(148, 197, 224, 0.2); }
+html.dark svg path[stroke="#1B6391"] { stroke: #7dd3fc; }
+html.dark svg path[stroke="#0A2239"] { stroke: #eef5fa; }
+html.dark svg text[fill="#47627A"] { fill: #9fc0da; }
+html.dark svg text[fill="#B44318"] { fill: #fb9272; }
+html.dark svg circle[fill="#FFFFFF"] { fill: #0e2133; }
+
+html.dark input::placeholder,
+html.dark textarea::placeholder { color: rgba(159, 192, 218, 0.62); }

@@ -73,6 +73,10 @@ export const AMBIENT_SOUNDS: ReadonlyArray<{
   { id: 'brown', label: 'Brown Noise', subtitle: 'Dengung hangat rendah' },
 ];
 
+export function getAmbientSoundLabel(sound: AmbientSound): string {
+  return AMBIENT_SOUNDS.find((item) => item.id === sound)?.label ?? 'Hening';
+}
+
 export function getBreathingSnapshot(
   pattern: BreathingPattern,
   elapsedSec: number,

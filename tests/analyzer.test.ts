@@ -47,9 +47,11 @@ test('analyzeLocally menjaga teks tenang pada rentang ringan/sedang dengan skema
   assert.ok(res.microSteps.length >= 1 && res.microSteps.length <= 2);
 });
 
-test('detectCrisis menangkap sakiti diri dan akhiri hidupku', () => {
+test('detectCrisis menangkap sakiti diri, akhiri hidupku, dan frasa krisis singkat (<10 karakter)', () => {
   assert.equal(detectCrisis('rasanya pengen sakiti diri sendiri'), true);
   assert.equal(detectCrisis('pengen akhiri hidupku aja'), true);
+  assert.equal(detectCrisis('mau mati'), true);
+  assert.equal(detectCrisis('self harm'), true);
 });
 
 test('analyzeLocally tetap memicu Crisis Guard saat dipanggil langsung offline', () => {

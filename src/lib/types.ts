@@ -59,14 +59,13 @@ export interface RecoveryRecord {
 export interface UnloadSession {
   id: string;
   createdAt: string;
-  inputMode: 'voice' | 'text' | 'demo';
+  inputMode: 'voice' | 'text';
   transcript: string;
   audioMetrics?: AudioMetrics;
   analysis: AnalysisResult;
   breathingCompleted: boolean;
   recoveryNote?: 'lebih_lega' | 'lumayan_tenang';
   releasedLetGo?: number[];
-  isDemo?: boolean;
 }
 
 export interface RedaStore {

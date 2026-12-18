@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  ATTENTION_PRESETS,
+  ATTENTION_LIMITS,
   evaluateAttention,
   pruneSwitchTimestamps,
+  sanitizeAttentionLimits,
 } from '../src/lib/attention-guard.ts';
 
 test('pruneSwitchTimestamps membuang catatan pindah tab > 10 menit dan jitter waktu masa depan', () => {
@@ -15,15 +16,18 @@ test('pruneSwitchTimestamps membuang catatan pindah tab > 10 menit dan jitter wa
   assert.deepEqual(pruned, [now - 50_000, now - 10_000]);
 });
 
-test('evaluateAttention terpicu karena pindah_tab pada 3x pindah tab di mode demo', () => {
+test('evaluateAttention terpicu karena pindah_tab saat mencapai batas 12x pindah tab dalam 10 menit', () => {
   const now = 1_000_000;
+  const recentSwitches = Array.from(
+    { length: ATTENTION_LIMITS.maxSwitches },
+    (_, i) => now - (i + 1) * 5_000,
+  );
   const res = evaluateAttention({
-    elapsedSec: 5,
-    switchTimestamps: [now - 650_000, now - 20_000, now - 10_000, now - 2_000],
+    elapsedSec: 60,
+    switchTimestamps: [now - 650_000, ...recentSwitches],
     now,
-    mode: 'demo',
   });
-  assert.equal(res.recentSwitches, 3);
+  assert.equal(res.recentSwitches, ATTENTION_LIMITS.maxSwitches);
   assert.equal(res.shouldIntervene, true);
   assert.equal(res.reason, 'pindah_tab');
   assert.equal(res.fragmentationScore, 100);
@@ -32,10 +36,9 @@ test('evaluateAttention terpicu karena pindah_tab pada 3x pindah tab di mode dem
 test('evaluateAttention terpicu karena durasi saat melewati batas nonstop', () => {
   const now = 1_000_000;
   const res = evaluateAttention({
-    elapsedSec: ATTENTION_PRESETS.normal.maxMinutes * 60,
+    elapsedSec: ATTENTION_LIMITS.maxMinutes * 60,
     switchTimestamps: [],
     now,
-    mode: 'normal',
   });
   assert.equal(res.recentSwitches, 0);
   assert.equal(res.shouldIntervene, true);
@@ -49,9 +52,27 @@ test('evaluateAttention tetap aman di bawah ambang dan skor terkunci 0..100', ()
     elapsedSec: -10,
     switchTimestamps: [now - 1_000],
     now,
-    mode: 'normal',
   });
   assert.equal(res.shouldIntervene, false);
   assert.equal(res.reason, undefined);
   assert.ok(res.fragmentationScore >= 0 && res.fragmentationScore <= 100);
+});
+
+test('sanitizeAttentionLimits mengunci batas kustom dan evaluateAttention menghormati pilihan pengguna', () => {
+  assert.deepEqual(sanitizeAttentionLimits({ maxMinutes: 0, maxSwitches: 999 }), {
+    maxMinutes: 1,
+    maxSwitches: 60,
+    windowMs: 600_000,
+  });
+
+  const now = 1_000_000;
+  const res = evaluateAttention({
+    elapsedSec: 25 * 60,
+    switchTimestamps: [],
+    now,
+    limits: { maxMinutes: 25, maxSwitches: 8 },
+  });
+  assert.equal(res.shouldIntervene, true);
+  assert.equal(res.reason, 'durasi');
+  assert.equal(res.fragmentationScore, 100);
 });

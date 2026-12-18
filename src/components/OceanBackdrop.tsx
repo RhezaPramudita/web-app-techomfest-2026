@@ -1,7 +1,9 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+
 interface OceanBackdropProps {
-  variant?: 'light' | 'dark';
+  variant?: 'light' | 'dark' | 'auto';
 }
 
 const LIGHT_BUBBLES = [
@@ -20,8 +22,18 @@ const DARK_BUBBLES = [
   { size: 26, className: 'left-20 bottom-44 hidden md:block', delay: '2.4s' },
 ];
 
-export default function OceanBackdrop({ variant = 'light' }: OceanBackdropProps) {
-  const isDark = variant === 'dark';
+export default function OceanBackdrop({ variant = 'auto' }: OceanBackdropProps) {
+  const [autoDark, setAutoDark] = useState(false);
+
+  useEffect(() => {
+    if (variant !== 'auto') return undefined;
+    const sync = () => setAutoDark(document.documentElement.classList.contains('dark'));
+    sync();
+    window.addEventListener('reda:theme-change', sync);
+    return () => window.removeEventListener('reda:theme-change', sync);
+  }, [variant]);
+
+  const isDark = variant === 'dark' || (variant === 'auto' && autoDark);
   const bubbles = isDark ? DARK_BUBBLES : LIGHT_BUBBLES;
 
   return (

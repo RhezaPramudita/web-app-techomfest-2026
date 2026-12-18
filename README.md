@@ -3,10 +3,10 @@
 Aplikasi web **voice-first mental unload**, sensor fragmentasi fokus *real-time*, relaksasi napas 60 detik, dan radar burnout untuk **Web Application Competition TECHCOMFEST 2027** (Sub-Tema 3: *Smart Lifestyle & Digital Wellbeing* · SDG 3).
 
 ## Fitur Utama
-- **Studio Curhat Suara (`/`)**: Rekam curhat 15–90 detik (*Web Audio API* + *Web Speech API* `id-ID`), mode ketik cadangan, dan 3 skenario demo 1-klik.
+- **Studio Curhat Suara (`/`)**: Rekam curhat 15–90 detik (*Web Audio API* + *Web Speech API* `id-ID`) atau mode ketik cadangan.
 - **Peta Beban Pikiran**: Skor beban kognitif (`0–100`), catatan tempo/jeda suara lokal, *Pilah Kendali* dengan interaksi **"Lepaskan"**, dan maks. 2 langkah mikro adaptif (prioritas rem darurat saat beban ≥ 75).
 - **Crisis Safety Guard**: Deteksi deterministik lokal sebelum pemanggilan AI yang langsung menampilkan kontak bantuan resmi Indonesia (`119` ext. 8 / *Healing119*, *Into The Light*, `112`).
-- **Sensor Fokus "Temani Kerja"**: Pelacakan lokal durasi nonstop & pindah tab (*Page Visibility API*) dengan mode Normal dan Demo Cepat.
+- **Sensor Fokus "Temani Kerja"**: Pelacakan lokal durasi nonstop & pindah tab (*Page Visibility API*) dengan pengingat jeda otomatis.
 - **Ruang Reda (`/tenang`)**: Panduan napas *Box Breathing* (4-4-4-4) & 4-7-8 dengan suara ambient prosedural *Web Audio API* (*Hujan Lembut*, *Laut Dalam*, *Brown Noise*) + Resep Pemulihan Pribadi.
 - **Radar Burnout (`/radar`)**: Kurva beban 7 hari, distribusi pemicu, Ringkasan Mingguan 3 Baris siap salin, serta kontrol privasi *local-first* (ekspor JSON & hapus semua data).
 

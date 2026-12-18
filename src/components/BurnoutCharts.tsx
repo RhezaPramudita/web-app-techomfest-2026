@@ -10,10 +10,10 @@ import {
 } from '@/lib/radar-metrics';
 import type { LoadTier, UnloadSession } from '@/lib/types';
 
-function tierStroke(tier: LoadTier): string {
-  if (tier === 'tinggi') return '#B44318';
-  if (tier === 'sedang') return '#9A5504';
-  return '#146C65';
+function tierTextClass(tier: LoadTier): string {
+  if (tier === 'tinggi') return 'text-[#B44318]';
+  if (tier === 'sedang') return 'text-[#8F4F06]';
+  return 'text-[#146C65]';
 }
 
 function tierDotRing(tier: LoadTier): string {
@@ -55,7 +55,7 @@ export default function BurnoutCharts({ sessions }: { sessions: UnloadSession[] 
             <div className="rounded-2xl border border-[#CFE0EE] bg-[#F4F8FB] px-3.5 py-2 text-right text-xs">
               <p className="font-semibold text-[#0A2239]">
                 {activePoint.fullDate} ·{' '}
-                <span style={{ color: tierStroke(activePoint.tier) }}>
+                <span className={tierTextClass(activePoint.tier)}>
                   Skor {activePoint.score}
                 </span>
               </p>

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { getAmbientSoundLabel } from '@/lib/breathing';
 import { CRISIS_RESOURCES } from '@/lib/crisis-guard';
 import {
   releaseLetGoItem,
@@ -41,13 +42,7 @@ function tierConfig(tier: LoadTier) {
 function formatRecipeLabel(recipe: BestRecoveryRecipe | null): string {
   const patternLabel =
     recipe?.pattern === '478' ? 'Relaksasi 4-7-8' : 'Box Breathing';
-  const soundMap = {
-    rain: 'Hujan Lembut',
-    ocean: 'Laut Dalam',
-    brown: 'Brown Noise',
-    none: 'Hening',
-  };
-  const soundLabel = soundMap[recipe?.sound ?? 'rain'];
+  const soundLabel = getAmbientSoundLabel(recipe?.sound ?? 'rain');
   return `${patternLabel} + ${soundLabel}`;
 }
 
@@ -137,10 +132,6 @@ export default function MentalLoadResult({
     if (updated) onSessionChange(updated);
   };
 
-  const handleOpenDimMode = () => {
-    window.dispatchEvent(new CustomEvent('reda:open-dim-mode'));
-  };
-
   /* ---------------------------------------------------------------------- */
   /* CRISIS SAFETY VIEW (isCrisis === true)                                 */
   /* ---------------------------------------------------------------------- */
@@ -203,13 +194,6 @@ export default function MentalLoadResult({
               >
                 Napas 60 Detik Sambil Menunggu
               </Link>
-              <button
-                type="button"
-                onClick={handleOpenDimMode}
-                className="chip-raised flex min-h-[46px] w-full items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold text-[#0A2239]"
-              >
-                Aktifkan Mode Layar Redup
-              </button>
             </div>
           </div>
 
@@ -418,7 +402,7 @@ export default function MentalLoadResult({
               Istirahat 60 Detik
             </Link>
             <p className="text-center text-xs text-[#BBD9EC]">
-              Resep andalanmu: {formatRecipeLabel(bestRecipe)}
+              {bestRecipe ? 'Resep andalanmu' : 'Saran awal'}: {formatRecipeLabel(bestRecipe)}
             </p>
             <Link
               href="/radar"

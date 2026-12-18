@@ -3,15 +3,14 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import BurnoutCharts from '@/components/BurnoutCharts';
+import { getAmbientSoundLabel } from '@/lib/breathing';
 import {
   clearAllData,
-  clearDemoData,
   computeWeeklySummary,
   deleteSession,
   exportStoreJson,
   getBestRecoveryRecipe,
   loadStore,
-  reloadDemoData,
   toggleMicroStep,
 } from '@/lib/storage';
 import type { RedaStore, UnloadSession } from '@/lib/types';
@@ -38,13 +37,6 @@ function tierBadgeStyle(tier: UnloadSession['analysis']['loadTier']): string {
   return 'border-[#B6E5DF] bg-[#E2F5F3] text-[#146C65]';
 }
 
-function soundLabel(sound: string): string {
-  if (sound === 'rain') return 'Hujan Lembut';
-  if (sound === 'ocean') return 'Laut Dalam';
-  if (sound === 'brown') return 'Brown Noise';
-  return 'Hening';
-}
-
 export default function RadarPage() {
   const [store, setStore] = useState<RedaStore | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -66,23 +58,11 @@ export default function RadarPage() {
 
   const bestRecipe = useMemo(() => {
     if (!store || !summary) return null;
-    return getBestRecoveryRecipe(store, summary.topTrigger);
+    return getBestRecoveryRecipe(
+      store,
+      summary.topTriggerCount > 0 ? summary.topTrigger : undefined,
+    );
   }, [store, summary]);
-
-  const hasDemoSessions = Boolean(store?.sessions.some((s) => s.isDemo));
-
-  const handleClearDemo = () => {
-    const next = clearDemoData();
-    setStore(next);
-    setExpandedId(next.sessions[0]?.id ?? null);
-  };
-
-  const handleReloadDemo = () => {
-    const next = reloadDemoData();
-    setStore(next);
-    setExpandedId(next.sessions[0]?.id ?? null);
-    setConfirmClearAll(false);
-  };
 
   const handleConfirmClearAll = () => {
     const next = clearAllData();
@@ -153,57 +133,14 @@ export default function RadarPage() {
 
   return (
     <main className="mx-auto w-full max-w-[1380px] space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#1B6391]">
-            Radar Burnout · Analitis &amp; Pencegahan
-          </p>
-          <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#0A2239] sm:text-4xl">
-            Pola beban pikiran &amp; pemulihanmu
-          </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-[#47627A]">
-            Semua riwayat tersimpan lokal di browser perangkatmu, jadi hanya kamu yang memegangnya.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <Link
-            href="/"
-            className="chip-raised inline-flex min-h-[44px] items-center rounded-full px-4 py-2 font-medium text-[#0A2239]"
-          >
-            ← Curhat
-          </Link>
-          <Link
-            href="/tenang"
-            className="chip-raised inline-flex min-h-[44px] items-center rounded-full px-4 py-2 font-medium text-[#0A2239]"
-          >
-            Ruang Reda →
-          </Link>
-        </div>
+      <div className="space-y-1.5">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#1B6391]">
+          Radar Burnout · Analitis &amp; Pencegahan
+        </p>
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#0A2239] sm:text-4xl">
+          Pola beban pikiran &amp; pemulihanmu
+        </h1>
       </div>
-
-      {hasDemoSessions && (
-        <div className="glass-card-link flex flex-wrap items-center justify-between gap-3 rounded-3xl px-5 py-4 text-sm">
-          <p className="font-medium text-[#0A2239]">
-            Menampilkan data contoh 7 hari agar pola burnout langsung terlihat.
-          </p>
-          <div className="flex flex-wrap gap-2 text-xs">
-            <button
-              type="button"
-              onClick={handleClearDemo}
-              className="chip-raised inline-flex min-h-[44px] items-center rounded-full px-4 py-2 font-medium text-[#0A2239] hover:text-[#B44318]"
-            >
-              Hapus Data Contoh
-            </button>
-            <Link
-              href="/"
-              className="btn-embossed-navy inline-flex min-h-[44px] items-center rounded-full px-4 py-2 font-semibold text-white"
-            >
-              Mulai Sesi Sendiri
-            </Link>
-          </div>
-        </div>
-      )}
 
       {/* 4 Kartu Ringkasan */}
       <section
@@ -320,7 +257,7 @@ export default function RadarPage() {
                     {bestRecipe.pattern === 'box'
                       ? 'Box Breathing (4-4-4-4)'
                       : 'Relaksasi 4-7-8'}{' '}
-                    + {soundLabel(bestRecipe.sound)}
+                    + {getAmbientSoundLabel(bestRecipe.sound)}
                   </span>
                   <span className="rounded-full bg-[#9FD8F0]/20 px-3 py-0.5 text-xs font-semibold text-[#9FD8F0]">
                     {bestRecipe.count}x efektif
@@ -397,11 +334,6 @@ export default function RadarPage() {
                         <span>{formatSessionDate(session.createdAt)}</span>
                         <span>·</span>
                         <span className="font-medium uppercase">{session.inputMode}</span>
-                        {session.isDemo && (
-                          <span className="rounded-full border border-[#BEDBEF] bg-[#DCEEF9] px-2.5 py-0.5 text-[10px] font-semibold text-[#1B6391]">
-                            Contoh
-                          </span>
-                        )}
                         {session.breathingCompleted && (
                           <span className="rounded-full border border-[#B6E5DF] bg-[#E2F5F3] px-2.5 py-0.5 text-[10px] font-semibold text-[#146C65]">
                             {session.recoveryNote === 'lebih_lega'
@@ -570,13 +502,6 @@ export default function RadarPage() {
               className="chip-raised inline-flex min-h-[44px] items-center rounded-full px-4 py-2 font-semibold text-[#0A2239]"
             >
               Ekspor JSON
-            </button>
-            <button
-              type="button"
-              onClick={handleReloadDemo}
-              className="chip-raised inline-flex min-h-[44px] items-center rounded-full px-4 py-2 font-medium text-[#47627A] hover:text-[#0A2239]"
-            >
-              Muat Data Contoh
             </button>
 
             {!confirmClearAll ? (

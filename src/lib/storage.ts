@@ -1,4 +1,4 @@
-import { createDemoStore } from './demo-data.ts';
+import { getAmbientSoundLabel } from './breathing.ts';
 import {
   STORE_VERSION,
   TRIGGER_TAXONOMY,
@@ -152,30 +152,39 @@ function parseStoreJson(raw: string): RedaStore | null {
   }
 }
 
+function createEmptyStore(): RedaStore {
+  return {
+    version: STORE_VERSION,
+    sessions: [],
+    recoveries: [],
+    hasUserInteracted: false,
+  };
+}
+
 export function loadStore(storage?: StorageLike): RedaStore {
   const target = resolveStorage(storage);
   if (!target) {
-    return createDemoStore();
+    return createEmptyStore();
   }
 
   let raw: string | null = null;
   try {
     raw = target.getItem(STORAGE_KEY);
   } catch {
-    return createDemoStore();
+    return createEmptyStore();
   }
 
   if (raw === null) {
-    const demo = createDemoStore();
-    writeStore(demo, target);
-    return demo;
+    const empty = createEmptyStore();
+    writeStore(empty, target);
+    return empty;
   }
 
   const parsed = parseStoreJson(raw);
   if (!parsed) {
-    const demo = createDemoStore();
-    writeStore(demo, target);
-    return demo;
+    const empty = createEmptyStore();
+    writeStore(empty, target);
+    return empty;
   }
 
   return parsed;
@@ -395,19 +404,6 @@ function formatPatternName(pattern: BreathingPattern): string {
   return pattern === 'box' ? 'Box Breathing (4-4-4-4)' : 'Relaksasi 4-7-8';
 }
 
-function formatSoundName(sound: AmbientSound): string {
-  switch (sound) {
-    case 'rain':
-      return 'Hujan Lembut';
-    case 'ocean':
-      return 'Laut Dalam';
-    case 'brown':
-      return 'Brown Noise';
-    default:
-      return 'Hening';
-  }
-}
-
 export function computeWeeklySummary(store: RedaStore): WeeklySummary {
   const nowMs = Date.now();
   const sevenDaysMs = 7.5 * 24 * 60 * 60 * 1000;
@@ -510,7 +506,7 @@ export function computeWeeklySummary(store: RedaStore): WeeklySummary {
 
   const bestRecipe = getBestRecoveryRecipe(store, topTrigger);
   const advicePhrase = bestRecipe
-    ? `jadwalkan jeda 60 detik memakai ${formatPatternName(bestRecipe.pattern)} + ${formatSoundName(bestRecipe.sound)} sebelum waktu ${peakWindow.toLowerCase()} besok.`
+    ? `jadwalkan jeda 60 detik memakai ${formatPatternName(bestRecipe.pattern)} + ${getAmbientSoundLabel(bestRecipe.sound)} sebelum waktu ${peakWindow.toLowerCase()} besok.`
     : `pasang batas layar 15 menit lebih awal sebelum waktu ${peakWindow.toLowerCase()} agar beban tidak menumpuk.`;
 
   const line1 = `Rata-rata beban 7 hari terakhir ${avgScore}/100 (${trendPhrase}), dengan pemicu tersering ${topTrigger} (${topTriggerCount}x).`;
@@ -537,19 +533,6 @@ export function exportStoreJson(store: RedaStore): string {
   return JSON.stringify(store, null, 2);
 }
 
-export function clearDemoData(storage?: StorageLike): RedaStore {
-  const target = resolveStorage(storage);
-  const store = loadStore(target ?? undefined);
-  const updated: RedaStore = {
-    version: STORE_VERSION,
-    sessions: store.sessions.filter((s) => !s.isDemo),
-    recoveries: store.recoveries.filter((r) => !r.id.startsWith('demo-')),
-    hasUserInteracted: true,
-  };
-  writeStore(updated, target);
-  return updated;
-}
-
 export function clearAllData(storage?: StorageLike): RedaStore {
   const target = resolveStorage(storage);
   const empty: RedaStore = {
@@ -560,28 +543,4 @@ export function clearAllData(storage?: StorageLike): RedaStore {
   };
   writeStore(empty, target);
   return empty;
-}
-
-export function reloadDemoData(storage?: StorageLike): RedaStore {
-  const target = resolveStorage(storage);
-  const store = loadStore(target ?? undefined);
-  const demo = createDemoStore();
-  const realSessions = store.sessions.filter((s) => !s.isDemo);
-  const realRecoveries = store.recoveries.filter((r) => !r.id.startsWith('demo-'));
-
-  const mergedSessions = [...realSessions, ...demo.sessions].sort(
-    (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
-  );
-  const mergedRecoveries = [...realRecoveries, ...demo.recoveries].sort(
-    (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
-  );
-
-  const updated: RedaStore = {
-    version: STORE_VERSION,
-    sessions: mergedSessions,
-    recoveries: mergedRecoveries,
-    hasUserInteracted: true,
-  };
-  writeStore(updated, target);
-  return updated;
 }

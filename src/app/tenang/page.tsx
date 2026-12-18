@@ -13,7 +13,7 @@ function BreathingFallback() {
 
 export default function TenangPage() {
   return (
-    <main className="min-h-[calc(100dvh-10rem)]">
+    <main className="flex min-h-[calc(100dvh-10rem)] flex-col justify-center">
       <Suspense fallback={<BreathingFallback />}>
         <BreathingStudio />
       </Suspense>

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { Bricolage_Grotesque, DM_Sans, Fraunces } from 'next/font/google';
 import AppNav from '@/components/AppNav';
-import AttentionGuardBar from '@/components/AttentionGuardBar';
 import OceanBackdrop from '@/components/OceanBackdrop';
 import './globals.css';
 
@@ -39,11 +38,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="id"
       className={`${bricolage.variable} ${dmSans.variable} ${fraunces.variable}`}
     >
-      <body className="relative flex min-h-dvh flex-col bg-[#F4F8FB] text-[#0A2239] antialiased">
-        <OceanBackdrop variant="light" />
+      <body className="relative flex min-h-dvh flex-col bg-[#F4F8FB] text-[#0A2239] antialiased transition-colors duration-200">
+        <OceanBackdrop variant="auto" />
 
         <AppNav />
-        <AttentionGuardBar />
 
         <div className="relative z-10 flex-1">{children}</div>
 
